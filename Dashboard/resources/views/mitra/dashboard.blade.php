@@ -4,12 +4,19 @@
 @php
     $menu = [
         ['dashboard', 'dashboard', 'Dashboard', 'mitra.dashboard'],
-        ['monitoring', 'pin', 'Monitoring Presensi', null],
+        ['monitoring', 'check-circle', 'Monitoring Presensi', null],
+        ['jadwal', 'calendar', 'Kelola Jadwal PKL', null],
         ['penilaian', 'star', 'Penilaian Siswa PKL', null],
     ];
     $taLabel = fn ($p) => 'TA ' . $p->tahun_ajaran . ' - Semester ' . ucfirst($p->semester);
-    $opsiStatus = ['' => 'Semua Status', 'hadir' => 'Hadir', 'izin' => 'Izin', 'belum' => 'Belum Presensi'];
-    $badge = ['hadir' => ['b-hadir', 'HADIR'], 'izin' => ['b-izin', 'IZIN'], 'belum' => ['b-belum', 'BELUM PRESENSI']];
+    $opsiStatus = [
+        '' => 'Semua Status', 'hadir' => 'Hadir', 'terlambat' => 'Terlambat',
+        'izin' => 'Izin / Sakit', 'belum' => 'Belum Presensi', 'alpha' => 'Alpha',
+    ];
+    $badge = [
+        'hadir' => ['b-hadir', 'HADIR'], 'terlambat' => ['b-telat', 'TERLAMBAT'], 'izin' => ['b-izin', 'IZIN SAKIT'],
+        'belum' => ['b-belum', 'BELUM PRESENSI'], 'alpha' => ['b-alpha', 'ALPHA'],
+    ];
 @endphp
 
 @section('body')
@@ -42,7 +49,7 @@
     <header class="topbar">
       <form method="GET" action="{{ route('mitra.dashboard') }}" class="search">
         <x-icon name="search" :size="16" />
-        <input type="search" name="q" value="{{ $q }}" placeholder="Cari Siswa, NIS, Kelas...">
+        <input type="search" name="q" value="{{ $q }}" placeholder="Cari Siswa, NISN, Pembimbing, Mitra...">
         @foreach (request()->except(['q', 'page']) as $k => $v)
           @if (! is_array($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
         @endforeach
@@ -79,21 +86,28 @@
         <div class="welcome-left">
           <span class="w-ico"><x-icon name="users" :size="22" /></span>
           <div>
-            <h1>Selamat Datang, Mitra Dudi</h1>
-            <small class="mono">No. Telp. {{ $mitra->no_telp ?? '-' }}</small>
+            <h1>Selamat Datang, {{ $mitra->nama_pembimbing }}</h1>
+            <small>No Telp. {{ $mitra->no_telp ?? '-' }}</small>
+            <small>Pantau kehadiran harian dan kelola penilaian siswa PKL bimbingan Anda dengan mudah.</small>
           </div>
         </div>
         <div class="welcome-mid">
           <h1>{{ $mitra->nama_instansi }}</h1>
-          <small class="mono">Alamat: {{ $mitra->alamat }}</small>
+          <small>Alamat: {{ $mitra->alamat }}</small>
         </div>
       </section>
 
-      <div class="stats stats-2">
+      <div class="stats stats-5">
         <div class="card stat"><div class="stat-top"><span class="mono lbl">TOTAL BIMBINGAN</span><span class="stat-ico blue"><x-icon name="users" :size="18" /></span></div>
           <div class="stat-val"><b>{{ $stats['total'] }}</b><span>Siswa Terdaftar</span></div></div>
         <div class="card stat"><div class="stat-top"><span class="mono lbl">HADIR HARI INI</span><span class="stat-ico green"><x-icon name="shield" :size="18" /></span></div>
           <div class="stat-val"><b class="green">{{ $stats['hadir'] }}</b><span>/ {{ $stats['total'] }} Siswa</span></div></div>
+        <div class="card stat"><div class="stat-top"><span class="mono lbl">IZIN / SAKIT</span><span class="stat-ico blue"><x-icon name="file-text" :size="18" /></span></div>
+          <div class="stat-val"><b class="c-blue">{{ $stats['izin'] }}</b><span>Siswa</span></div></div>
+        <div class="card stat"><div class="stat-top"><span class="mono lbl">BELUM PRESENSI</span><span class="stat-ico amber"><x-icon name="clock" :size="18" /></span></div>
+          <div class="stat-val"><b class="c-amber">{{ $stats['belum'] }}</b><span>Siswa</span></div></div>
+        <div class="card stat"><div class="stat-top"><span class="mono lbl">ALPHA</span><span class="stat-ico red"><x-icon name="alert" :size="18" /></span></div>
+          <div class="stat-val"><b class="c-red">{{ $stats['alpha'] }}</b><span>Siswa</span></div></div>
       </div>
 
       <section class="card panel">
@@ -111,31 +125,46 @@
         </div>
 
         <div class="table-wrap">
-          <table class="tbl center">
+          <table class="tbl mon-table">
             <thead>
-              <tr><th>Siswa</th><th>Penempatan Industri</th><th>Waktu Masuk</th><th>Status Presensi</th><th>Keterangan</th></tr>
+              <tr><th>Siswa</th><th>Waktu Presensi</th><th>Radius</th><th>Status Presensi</th><th style="text-align:center">Aksi</th></tr>
             </thead>
             <tbody>
               @forelse ($rows as $r)
                 <tr>
                   <td>
-                    <div class="person">
-                      <span class="avatar">@if ($r->foto)<img src="{{ $r->foto }}" alt="Foto {{ $r->nama }}">@else<x-icon name="user" :size="20" />@endif</span>
-                      <div><b>{{ $r->nama }}</b><small>NIS: {{ $r->nis }}</small><small>{{ $r->kelas }}</small></div>
-                    </div>
+                    <b>{{ $r->nama }}</b>
+                    <span class="sub">NISN: {{ $r->nis }}</span>
+                    <span class="sub">{{ $r->kelas }}</span>
                   </td>
-                  <td class="strong">{{ $r->mitra }}</td>
                   <td>
                     @if ($r->masuk)
-                      <b class="mono">{{ $r->masuk }} WIB</b>
-                      @if ($r->status === 'hadir')<span class="note {{ $r->tepat ? 'ok' : 'late' }}">{{ $r->tepat ? 'Tepat Waktu' : 'Terlambat' }}</span>@endif
-                      @if ($r->status === 'izin' && $r->ket)<span class="note">{{ $r->ket }}</span>@endif
+                      <span class="wk">{{ $r->masuk }} WIB
+                        @if ($r->status === 'hadir')<span class="tag ok">(Masuk)</span>@elseif ($r->status === 'terlambat')<span class="tag late">(Terlambat)</span>@endif
+                      </span>
+                      @if ($r->status === 'izin')
+                        @if ($r->ket)<span class="sub">{{ $r->ket }}</span>@endif
+                      @elseif ($r->pulang)
+                        <span class="wk">{{ $r->pulang }} WIB <span class="tag ok">(Pulang)</span></span>
+                      @else
+                        <span class="sub">Belum Pulang</span>
+                      @endif
+                    @elseif ($r->status === 'izin' && $r->ket)
+                      <span class="sub">{{ $r->ket }}</span>
                     @else
-                      <span class="mono dash">----------</span>
+                      <span class="dash">----------</span>
+                    @endif
+                  </td>
+                  <td>
+                    @if (in_array($r->status, ['hadir', 'terlambat'], true) && $r->jarak !== null)
+                      <span class="wk">{{ round($r->jarak) }} m</span>
+                      <span class="note {{ $r->akurat ? 'ok' : 'late' }}">{{ $r->akurat ? 'Dalam Radius' : 'Luar Radius' }}</span>
+                    @else
+                      <span class="dash">----------</span>
                     @endif
                   </td>
                   <td><span class="badge {{ $badge[$r->status][0] }}">&bull; {{ $badge[$r->status][1] }}</span></td>
-                  <td><button type="button" class="btn-detail" data-detail="{{ json_encode($r->detail) }}">Detail</button></td>
+                  <td style="text-align:center"><button type="button" class="btn-detail" data-detail="{{ json_encode($r->detail) }}">Detail</button></td>
                 </tr>
               @empty
                 <tr><td colspan="5" class="empty">Tidak ada data siswa bimbingan.</td></tr>
