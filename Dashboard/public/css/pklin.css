@@ -359,3 +359,16 @@ textarea.fm-input{min-height:72px;resize:vertical}
 .rk-detail{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
 .rk-detail th,.rk-detail td{padding:6px 8px;border-bottom:1px solid #eef1f7;text-align:left}
 .rk-detail th{font-family:var(--mono);font-size:11px;color:#475569;background:#f4f7fd}
+
+/* ===== Dashboard mitra: 5 kartu statistik ===== */
+.stats-5{grid-template-columns:repeat(5,1fr)}
+.stats-5 .stat{padding:16px 18px}
+.stats-5 .stat-val b{font-size:28px}
+.stats-5 .lbl{font-size:11px}
+@media (max-width:1100px){.stats-5{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){.stats-5{grid-template-columns:1fr 1fr}}
+.mt-welcome small{display:block;font-family:var(--font);font-size:12px;color:#475569;margin-top:3px}
+
+/* Warna badge status sesuai desain (juga dipakai halaman Monitoring Presensi) */
+.mon-table .b-belum{background:#fee2e2;color:#dc2626}
+.mon-table .b-alpha{background:#ff7b7b;color:#7f1d1d}
