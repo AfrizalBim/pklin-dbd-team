@@ -4,12 +4,19 @@
 @php
     $menu = [
         ['dashboard', 'dashboard', 'Dashboard', 'guru.dashboard'],
-        ['monitoring', 'pin', 'Monitoring Presensi', null],
-        ['koordinasi', 'handshake', 'Koordinasi Mitra Industri', null],
+        ['monitoring', 'check-circle', 'Monitoring Presensi', 'guru.monitoring'],
+        ['laporan', 'file-text', 'Laporan & Rekap', null],
+        ['penilaian', 'star', 'Penilaian Siswa PKL', null],
     ];
     $taLabel = fn ($p) => 'TA ' . $p->tahun_ajaran . ' - Semester ' . ucfirst($p->semester);
-    $opsiStatus = ['' => 'Semua Status', 'hadir' => 'Hadir', 'izin' => 'Izin', 'belum' => 'Belum Presensi'];
-    $badge = ['hadir' => ['b-hadir', 'HADIR'], 'izin' => ['b-izin', 'IZIN'], 'belum' => ['b-belum', 'BELUM PRESENSI']];
+    $opsiStatus = [
+        '' => 'Semua Status', 'hadir' => 'Hadir', 'terlambat' => 'Terlambat',
+        'izin' => 'Izin / Sakit', 'belum' => 'Belum Presensi', 'alpha' => 'Alpha',
+    ];
+    $badge = [
+        'hadir' => ['b-hadir', 'HADIR'], 'terlambat' => ['b-telat', 'TERLAMBAT'], 'izin' => ['b-izin', 'IZIN SAKIT'],
+        'belum' => ['b-belum', 'BELUM PRESENSI'], 'alpha' => ['b-alpha', 'ALPHA'],
+    ];
 @endphp
 
 @section('body')
@@ -42,7 +49,7 @@
     <header class="topbar">
       <form method="GET" action="{{ route('guru.dashboard') }}" class="search">
         <x-icon name="search" :size="16" />
-        <input type="search" name="q" value="{{ $q }}" placeholder="Cari Siswa, NIS, Mitra...">
+        <input type="search" name="q" value="{{ $q }}" placeholder="Cari Siswa, NISN, Pembimbing, Mitra...">
         @foreach (request()->except(['q', 'page']) as $k => $v)
           @if (! is_array($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
         @endforeach
@@ -77,36 +84,43 @@
     <main class="content">
       <section class="card pb-welcome">
         <h1>Selamat Datang, {{ $guru->nama }}</h1>
-        <p>NIP. <b>{{ $guru->nip }}</b></p>
-        <p>Email. <b>{{ $guru->email }}</b></p>
-        <p>No Telp. <b>{{ $guru->no_telp ?? '-' }}</b></p>
+        <p>NIP. {{ $guru->nip }}</p>
+        <p>Email. {{ $guru->email }}</p>
+        <p>No Telp. {{ $guru->no_telp ?? '-' }}</p>
       </section>
 
-      <div class="stats stats-3">
+      <div class="stats stats-6">
         <div class="card stat"><div class="stat-top"><span class="mono lbl">TOTAL BIMBINGAN</span><span class="stat-ico blue"><x-icon name="users" :size="18" /></span></div>
           <div class="stat-val"><b>{{ $stats['total'] }}</b><span>Siswa Terdaftar</span></div></div>
+        <div class="card stat"><div class="stat-top"><span class="mono lbl">MITRA DUDI</span><span class="stat-ico grey"><x-icon name="building" :size="18" /></span></div>
+          <div class="stat-val"><b>{{ $stats['mitra'] }}</b><span>Perusahaan</span></div></div>
         <div class="card stat"><div class="stat-top"><span class="mono lbl">HADIR HARI INI</span><span class="stat-ico green"><x-icon name="shield" :size="18" /></span></div>
           <div class="stat-val"><b class="green">{{ $stats['hadir'] }}</b><span>/ {{ $stats['total'] }} Siswa</span></div></div>
-        <div class="card stat"><div class="stat-top"><span class="mono lbl">MITRA DUDI</span><span class="stat-ico blue"><x-icon name="building" :size="18" /></span></div>
-          <div class="stat-val"><b>{{ $stats['mitra'] }}</b><span>Perusahaan</span></div></div>
+        <div class="card stat"><div class="stat-top"><span class="mono lbl">IZIN / SAKIT</span><span class="stat-ico blue"><x-icon name="file-text" :size="18" /></span></div>
+          <div class="stat-val"><b class="c-blue">{{ $stats['izin'] }}</b><span>Siswa</span></div></div>
+        <div class="card stat"><div class="stat-top"><span class="mono lbl">BELUM PRESENSI</span><span class="stat-ico amber"><x-icon name="clock" :size="18" /></span></div>
+          <div class="stat-val"><b class="c-amber">{{ $stats['belum'] }}</b><span>Siswa</span></div></div>
+        <div class="card stat"><div class="stat-top"><span class="mono lbl">ALPHA</span><span class="stat-ico red"><x-icon name="alert" :size="18" /></span></div>
+          <div class="stat-val"><b class="c-red">{{ $stats['alpha'] }}</b><span>Siswa</span></div></div>
       </div>
 
       <section class="card panel">
-        <div class="panel-head">
-          <h2>Presensi Harian Siswa Bimbingan</h2>
-          <form method="GET" action="{{ route('guru.dashboard') }}" class="pill-select filter">
-            <x-icon name="filter" :size="14" />
-            @foreach (request()->except(['status', 'page']) as $k => $v)
-              @if (! is_array($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
-            @endforeach
-            <select name="status" onchange="this.form.submit()">
-              @foreach ($opsiStatus as $k => $v)<option value="{{ $k }}" @selected($k === $status)>Filter: {{ $v }}</option>@endforeach
-            </select>
-          </form>
-        </div>
+        <form method="GET" action="{{ route('guru.dashboard') }}" class="filter-bar">
+          @foreach (request()->except(['mitra', 'status', 'page']) as $k => $v)
+            @if (! is_array($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
+          @endforeach
+          <span class="filter-label">Filter:</span>
+          <select name="mitra" class="sel" onchange="this.form.submit()">
+            <option value="">Semua Mitra DUDI</option>
+            @foreach ($mitraList as $m)<option value="{{ $m->id }}" @selected((int) $mitraId === $m->id)>{{ $m->nama_instansi }}</option>@endforeach
+          </select>
+          <select name="status" class="sel" onchange="this.form.submit()">
+            @foreach ($opsiStatus as $k => $v)<option value="{{ $k }}" @selected($k === $status)>{{ $v }}</option>@endforeach
+          </select>
+        </form>
 
         <div class="table-wrap">
-          <table class="tbl center">
+          <table class="tbl mon-table pb-table">
             <thead>
               <tr><th>Siswa</th><th>Penempatan Industri</th><th>Waktu Presensi</th><th>Radius</th><th>Status Presensi</th><th>Keterangan</th></tr>
             </thead>
@@ -114,28 +128,40 @@
               @forelse ($rows as $r)
                 <tr>
                   <td>
-                    <div class="person">
-                      <span class="avatar">@if ($r->foto)<img src="{{ $r->foto }}" alt="Foto {{ $r->nama }}">@else<x-icon name="user" :size="20" />@endif</span>
-                      <div><b>{{ $r->nama }}</b><small>NIS: {{ $r->nis }}</small><small>{{ $r->kelas }}</small></div>
-                    </div>
+                    <b>{{ $r->nama }}</b>
+                    <span class="sub">NISN: {{ $r->nis }}</span>
+                    <span class="sub">{{ $r->kelas }}</span>
                   </td>
-                  <td class="strong">{{ $r->mitra ?? '-' }}</td>
+                  <td>
+                    <b>{{ $r->mitra ?? '-' }}</b>
+                    <span class="sub">DUDI: {{ $r->dudi ?? '-' }}</span>
+                    <span class="sub">{{ $r->alamat ?? '-' }}</span>
+                  </td>
                   <td>
                     @if ($r->masuk)
-                      <b class="mono">{{ $r->masuk }} WIB</b>
-                      @if ($r->status === 'hadir')<span class="note {{ $r->tepat ? 'ok' : 'late' }}">{{ $r->tepat ? 'Tepat Waktu' : 'Terlambat' }}</span>@endif
-                      @if ($r->status === 'izin' && $r->ket)<span class="note">{{ $r->ket }}</span>@endif
-                      @if ($r->pulang)<b class="mono">{{ $r->pulang }} WIB</b><span class="note ok">Pulang</span>@endif
+                      <span class="wt">{{ $r->masuk }} WIB</span>
+                      @if ($r->status === 'hadir')<span class="lb ok">Tepat Waktu</span>
+                      @elseif ($r->status === 'terlambat')<span class="lb late">(Terlambat)</span>
+                      @elseif ($r->status === 'izin' && $r->ket)<span class="lb muted">{{ $r->ket }}</span>@endif
+                      @if (in_array($r->status, ['hadir', 'terlambat'], true))
+                        @if ($r->pulang)
+                          <span class="wt">{{ $r->pulang }} WIB</span><span class="lb info">Pulang</span>
+                        @else
+                          <span class="lb muted">Belum Pulang</span>
+                        @endif
+                      @endif
+                    @elseif ($r->status === 'izin' && $r->ket)
+                      <span class="lb muted">{{ $r->ket }}</span>
                     @else
-                      <span class="mono dash">----------</span>
+                      <span class="dash">----------</span>
                     @endif
                   </td>
                   <td>
-                    @if ($r->status === 'hadir' && $r->jarak !== null)
-                      <b>Radius {{ round($r->jarak) }} m</b>
-                      <span class="note {{ $r->akurat ? 'ok' : 'late' }}">{{ $r->akurat ? 'Akurat' : 'Di luar radius' }}</span>
+                    @if (in_array($r->status, ['hadir', 'terlambat'], true) && $r->jarak !== null)
+                      <span class="wt">Radius {{ round($r->jarak) }} m</span>
+                      <span class="lb {{ $r->akurat ? 'ok' : 'late' }}">{{ $r->akurat ? 'Akurat' : 'Di luar radius' }}</span>
                     @else
-                      <span class="mono dash">----------</span>
+                      <span class="dash">----------</span>
                     @endif
                   </td>
                   <td><span class="badge {{ $badge[$r->status][0] }}">&bull; {{ $badge[$r->status][1] }}</span></td>
