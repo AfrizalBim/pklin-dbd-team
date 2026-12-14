@@ -269,5 +269,46 @@
     f.elements['catatan'].value = b.dataset.catatan || '';
     document.getElementById('modalStatus').hidden = false;
   });
+
+    // Kelola Jadwal PKL (mitra): detail dan edit
+  var fj = document.getElementById('formJadwal');
+  if (fj) {
+    var kolom = ['jam_masuk', 'jam_keluar', 'batas_menit', 'radius_gps'];
+    var atur = function () {
+      var libur = fj.elements['status'].value === 'libur';
+      document.getElementById('jadwalFields').hidden = libur;
+      document.getElementById('jadwalLiburNote').hidden = !libur;
+      kolom.forEach(function (n) { fj.elements[n].required = !libur; });
+    };
+    fj.elements['status'].addEventListener('change', atur);
+
+    document.addEventListener('click', function (ev) {
+      var e = ev.target.closest('[data-jadwal-edit]');
+      if (e) {
+        var d = e.dataset;
+        fj.action = d.action;
+        document.getElementById('jadwalHari').textContent = d.hari;
+        fj.elements['status'].value = d.status;
+        fj.elements['jam_masuk'].value = d.jamMasuk || '';
+        fj.elements['jam_keluar'].value = d.jamKeluar || '';
+        fj.elements['batas_menit'].value = d.batas || '';
+        fj.elements['radius_gps'].value = d.radius || '';
+        atur();
+        document.getElementById('modalJadwalEdit').hidden = false;
+        return;
+      }
+      var v = ev.target.closest('[data-jadwal-detail]');
+      if (v) {
+        var info = JSON.parse(v.dataset.jadwalDetail), body = document.getElementById('jadwalDetailBody');
+        body.textContent = '';
+        Object.keys(info).forEach(function (k) {
+          var a = document.createElement('span'); a.className = 'dl-k'; a.textContent = k;
+          var b = document.createElement('span'); b.className = 'dl-v'; b.textContent = info[k] || '-';
+          body.appendChild(a); body.appendChild(b);
+        });
+        document.getElementById('modalJadwalDetail').hidden = false;
+      }
+    });
+  }
   
 })();
