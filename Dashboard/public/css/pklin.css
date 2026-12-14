@@ -372,3 +372,23 @@ textarea.fm-input{min-height:72px;resize:vertical}
 /* Warna badge status sesuai desain (juga dipakai halaman Monitoring Presensi) */
 .mon-table .b-belum{background:#fee2e2;color:#dc2626}
 .mon-table .b-alpha{background:#ff7b7b;color:#7f1d1d}
+
+/* ===== Dashboard pembimbing (desain baru) ===== */
+.stats-6{grid-template-columns:repeat(6,1fr)}
+.stats-6 .stat{padding:14px 16px}
+.stats-6 .stat-val b{font-size:26px}
+.stats-6 .lbl{font-size:11px;line-height:1.3}
+@media (max-width:1280px){.stats-6{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:900px){.stats-6{grid-template-columns:1fr 1fr}}
+.stat-ico.grey{background:#eef2f7;color:#475569}
+
+.pb-welcome p{margin:3px 0;font-size:13px;color:#475569}
+.pb-table td{vertical-align:middle}
+.pb-table .wt{display:block;font-weight:600}
+.pb-table .lb{display:block;font-size:12px;margin-bottom:4px}
+.pb-table .lb.ok{color:#047857}
+.pb-table .lb.info{color:#1d4ed8}
+.pb-table .lb.late{color:#d97706}
+.pb-table .lb.muted{color:#64748b}
+.pb-table .b-belum{background:#fee2e2;color:#dc2626}
+.pb-table .b-alpha{background:#ef4444;color:#fff}
