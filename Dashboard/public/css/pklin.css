@@ -413,3 +413,13 @@ textarea.fm-input{min-height:72px;resize:vertical}
 .b-libur{background:#e5e7eb;color:#475569}
 .btn-outline.sm,.btn-primary.sm{padding:6px 12px;font-size:12px;border-radius:6px}
 .aksi-btns{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+
+/* ===== Mitra: Daftar Tanggal Merah ===== */
+.jd-head-flex{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.jd-table .sub{display:block;font-size:12px;color:#64748b;margin-top:2px}
+.jd-table th.aksi,.jd-table td.aksi{text-align:right}
+.b-merah{background:#fee2e2;color:#dc2626}
+.btn-edit-plain{background:#fff;color:#1e293b;border:1px solid #d7deec;border-radius:6px;padding:6px 14px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.btn-edit-plain:hover{background:var(--blue-l)}
+.btn-hapus{background:#fee2e2;color:#dc2626;border:0;border-radius:6px;padding:6px 14px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.btn-hapus:hover{background:#fecaca}

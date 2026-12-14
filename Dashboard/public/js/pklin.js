@@ -310,5 +310,26 @@
       }
     });
   }
-  
+
+    // Tanggal merah (mitra): edit dan hapus
+  document.addEventListener('click', function (ev) {
+    var e = ev.target.closest('[data-libur-edit]');
+    if (e) {
+      var f = document.getElementById('formLiburEdit'), d = e.dataset;
+      f.action = d.action;
+      f.elements['tanggal'].value = d.tanggal;
+      f.elements['keterangan'].value = d.keterangan;
+      f.elements['jenis'].value = d.jenis;
+      document.getElementById('modalLiburEdit').hidden = false;
+      return;
+    }
+    var h = ev.target.closest('[data-libur-hapus]');
+    if (h) {
+      document.getElementById('formLiburHapus').action = h.dataset.action;
+      document.getElementById('liburHapusTeks').textContent =
+        'Hapus tanggal merah "' + h.dataset.nama + '" (' + h.dataset.tanggal + ')? Data yang dihapus tidak dapat dikembalikan.';
+      document.getElementById('modalLiburHapus').hidden = false;
+    }
+  });
+
 })();
