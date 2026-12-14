@@ -332,4 +332,64 @@
     }
   });
 
+    // Penilaian siswa (mitra): detail dan input/edit nilai
+  document.addEventListener('click', function (ev) {
+    var e = ev.target.closest('[data-nilai-edit]');
+    if (e) {
+      var f = document.getElementById('formNilai'), d = e.dataset, data = JSON.parse(d.nilai);
+      f.action = d.action;
+      document.getElementById('nilaiJudul').textContent = d.judul;
+      document.getElementById('nilaiNama').textContent = d.nama;
+      Object.keys(data.nilai).forEach(function (id) {
+        var el = document.getElementById('nl-' + id);
+        if (el) el.value = data.nilai[id] === null ? '' : data.nilai[id];
+      });
+      f.elements['catatan'].value = data.catatan || '';
+      document.getElementById('modalNilai').hidden = false;
+      return;
+    }
+
+    var v = ev.target.closest('[data-nilai-detail]');
+    if (v) {
+      var info = JSON.parse(v.dataset.nilaiDetail), body = document.getElementById('nilaiDetailBody');
+      var h = function (tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      };
+      body.textContent = '';
+
+      var sec = h('section', 'pm-sec'), g = h('div', 'pm-grid');
+      [['Nama', info.nama], ['NIS', info.nis], ['Kelas', info.kelas], ['Nilai Akhir', info.akhir], ['Predikat', info.predikat]]
+        .forEach(function (x) {
+          g.appendChild(h('span', 'pm-k', x[0]));
+          g.appendChild(h('span', 'pm-v', x[1] || '-'));
+        });
+      sec.appendChild(g);
+      body.appendChild(sec);
+
+      var rs = h('section', 'pm-sec');
+      rs.appendChild(h('h4', null, 'Rincian Nilai per Aspek'));
+      var t = h('table', 'rk-detail'), hd = h('tr');
+      ['Aspek', 'Bobot', 'Nilai'].forEach(function (c) { hd.appendChild(h('th', null, c)); });
+      t.appendChild(hd);
+      info.rincian.forEach(function (x) {
+        var tr = h('tr');
+        [x.aspek, x.bobot + '%', x.nilai === null ? '-' : x.nilai].forEach(function (c) { tr.appendChild(h('td', null, c)); });
+        t.appendChild(tr);
+      });
+      rs.appendChild(t);
+      body.appendChild(rs);
+
+      if (info.catatan) {
+        var cs = h('section', 'pm-sec');
+        cs.appendChild(h('h4', null, 'Catatan'));
+        cs.appendChild(h('p', 'pm-note', info.catatan));
+        body.appendChild(cs);
+      }
+      document.getElementById('modalNilaiDetail').hidden = false;
+    }
+  });
+
 })();
