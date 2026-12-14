@@ -392,3 +392,9 @@ textarea.fm-input{min-height:72px;resize:vertical}
 .pb-table .lb.muted{color:#64748b}
 .pb-table .b-belum{background:#fee2e2;color:#dc2626}
 .pb-table .b-alpha{background:#ef4444;color:#fff}
+
+/* ===== Mitra: Edit Status presensi ===== */
+.aksi-btns{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.btn-edit-status{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#1e293b;border:1px solid #d7deec;border-radius:6px;padding:6px 12px;font:inherit;font-size:12px;font-family:var(--mono);cursor:pointer;white-space:nowrap}
+.btn-edit-status:hover{background:var(--blue-l)}
+.mon-table td.aksi{width:auto}

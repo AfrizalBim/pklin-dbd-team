@@ -258,4 +258,16 @@
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') rk.hidden = true; });
   }
 
+    // Edit status presensi (monitoring mitra)
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-status-edit]');
+    if (!b) return;
+    var f = document.getElementById('formStatus');
+    f.action = b.dataset.action;
+    document.getElementById('statusNama').textContent = b.dataset.nama;
+    f.elements['status_kehadiran'].value = b.dataset.status || '';
+    f.elements['catatan'].value = b.dataset.catatan || '';
+    document.getElementById('modalStatus').hidden = false;
+  });
+  
 })();

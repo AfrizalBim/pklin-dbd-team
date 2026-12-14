@@ -4,7 +4,7 @@
 @php
     $menu = [
         ['dashboard', 'dashboard', 'Dashboard', 'mitra.dashboard'],
-        ['monitoring', 'check-circle', 'Monitoring Presensi', null],
+        ['monitoring', 'check-circle', 'Monitoring Presensi', 'mitra.monitoring'],
         ['jadwal', 'calendar', 'Kelola Jadwal PKL', null],
         ['penilaian', 'star', 'Penilaian Siswa PKL', null],
     ];
