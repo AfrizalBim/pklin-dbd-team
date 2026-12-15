@@ -437,3 +437,17 @@ textarea.fm-input{min-height:72px;resize:vertical}
 .pn-table th:last-child,.pn-table td:last-child{position:sticky;right:0;z-index:2;background:#fff;box-shadow:-6px 0 8px -6px rgba(15,23,42,.12);min-width:180px}
 .pn-table thead th:last-child{background:#edf3ff}
 .pn-table tbody tr:hover td:first-child,.pn-table tbody tr:hover td:last-child{background:#fafbff}
+
+/* ===== Pembimbing: Penilaian Siswa ===== */
+.pg-table td{vertical-align:middle}
+.pg-table th.c,.pg-table td.c{text-align:center}
+.pg-table th.aksi,.pg-table td.aksi{text-align:right;width:auto}
+.pg-table .sub{display:block;font-size:12px;color:#64748b;margin-top:2px}
+.pd{display:inline-block;border-radius:99px;padding:4px 14px;font-size:12px;font-weight:600;white-space:nowrap}
+.pd-A{background:#d9f3e8;color:#047857}
+.pd-B{background:#dbeafe;color:#1d4ed8}
+.pd-C{background:#fef3c7;color:#b45309}
+.pd-D{background:#ffedd5;color:#c2410c}
+.pd-belum{background:#fee2e2;color:#dc2626}
+.bobot-total{font-size:13px;font-weight:600;color:#047857}
+.bobot-total.bad{color:#dc2626}
