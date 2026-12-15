@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
 use App\Models\{Guru, HariLibur, Mitra, Penempatan, Periode, Siswa};
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;

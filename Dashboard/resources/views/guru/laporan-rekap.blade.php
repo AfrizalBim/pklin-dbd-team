@@ -4,9 +4,9 @@
 @php
     $menu = [
         ['dashboard', 'dashboard', 'Dashboard', 'guru.dashboard'],
-        ['monitoring', 'check-circle', 'Monitoring Presensi', 'guru.monitoring'],
+        ['monitoring', 'check-circle', 'Monitoring Presensi', 'guru.monitoring.index'],
         ['laporan', 'file-text', 'Laporan & Rekap', 'guru.laporan.index'],
-        ['penilaian', 'star', 'Penilaian Siswa PKL', 'guru.penilaian'],
+        ['penilaian', 'star', 'Penilaian Siswa PKL', Null /*'guru.penilaian'*/],
     ];
     $taLabel = fn ($p) => 'TA ' . $p->tahun_ajaran . ' - Semester ' . ucfirst($p->semester);
     $keep = request()->only(['q', 'periode', 'per']);

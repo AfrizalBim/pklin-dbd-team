@@ -1,13 +1,19 @@
 <?php
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\AdminDashboardController;
-use App\Http\Controllers\GuruDashboardController;
-use App\Http\Controllers\MitraDashboardController;
-use App\Http\Controllers\KelolaDataController;
-use App\Http\Controllers\PenempatanController;
-use App\Http\Controllers\MonitoringPresensiController;
-use App\Http\Controllers\LaporanRekapController;
+
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\KelolaDataController;
+use App\Http\Controllers\Admin\PenempatanController;
+use App\Http\Controllers\Admin\MonitoringPresensiController;
+use App\Http\Controllers\Admin\LaporanRekapController;
+
+use App\Http\Controllers\Guru\GuruDashboardController;
+use App\Http\Controllers\Guru\MonitoringController;
+use App\Http\Controllers\Guru\LaporanController;
+
+
+use App\Http\Controllers\Mitra\MitraDashboardController;
 use App\Http\Middleware\CheckRole;
 
 Route::get('/', fn()=>redirect()->route('dashboard'));
@@ -24,12 +30,12 @@ Route::middleware('auth')->group(function(){
     
     Route::get('/admin/dashboard',AdminDashboardController::class)->middleware(CheckRole::class.':admin')->name('admin.dashboard');
 
-   Route::get('/guru/dashboard', GuruDashboardController::class)->middleware(CheckRole::class.':guru')->name('guru.dashboard');
+    Route::get('/guru/dashboard', GuruDashboardController::class)->middleware(CheckRole::class.':guru')->name('guru.dashboard');
 
-   Route::get('/mitra/dashboard', MitraDashboardController::class)->middleware(CheckRole::class.':mitra')->name('mitra.dashboard');
+    Route::get('/mitra/dashboard', MitraDashboardController::class)->middleware(CheckRole::class.':mitra')->name('mitra.dashboard');
 });
 
-Route::middleware(CheckRole::class.':admin')->prefix('admin/kelola-data')->name('admin.kelola.')->group(function(){
+Route::middleware(['auth', CheckRole::class.':admin'])->prefix('admin/kelola-data')->name('admin.kelola.')->group(function(){
         Route::get('/',[KelolaDataController::class,'index'])->name('index');
         Route::post('/siswa',[KelolaDataController::class,'storeSiswa'])->name('siswa.store');
         Route::post('/pembimbing',[KelolaDataController::class,'storeGuru'])->name('guru.store');
@@ -57,3 +63,12 @@ Route::middleware(['auth', CheckRole::class.':admin'])->prefix('admin/laporan-re
     Route::get('/excel',[LaporanRekapController::class,'excel'])->name('excel');
     Route::get('/cetak',[LaporanRekapController::class,'cetak'])->name('cetak');
 });
+
+
+Route::middleware(['auth', CheckRole::class.':guru'])->get('/guru/monitoring', [MonitoringController::class, 'index'])->name('guru.monitoring.index');
+
+Route::middleware(['auth', CheckRole::class. ':guru'])->prefix('/guru/laporan')->name('guru.laporan.')->group(function () {
+        Route::get('/',      [LaporanController::class, 'index'])->name('index');   
+        Route::get('/excel', [LaporanController::class, 'excel'])->name('excel');   
+        Route::get('/cetak', [LaporanController::class, 'cetak'])->name('cetak');   
+    });

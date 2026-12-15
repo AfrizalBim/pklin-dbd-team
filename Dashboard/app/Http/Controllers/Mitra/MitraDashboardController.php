@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Mitra;
 
-use App\Models\{Guru, Penempatan, Periode, Siswa};
+use App\Http\Controllers\Controller;
+use App\Models\{Mitra, Penempatan, Periode, Siswa};
 use Illuminate\Http\Request;
 
-class GuruDashboardController extends Controller
+class MitraDashboardController extends Controller
 {
     public function __invoke(Request $request)
     {
@@ -19,7 +20,8 @@ class GuruDashboardController extends Controller
         $status = $input['status'] ?? '';
         $per = (int) ($input['per'] ?? 10);
 
-        $guru = Guru::where('id_user', $request->user()->id)->firstOrFail();
+        $mitra = Mitra::where('id_user', $request->user()->id)->firstOrFail();
+        $aturan = $mitra->aturan()->latest('id')->first();
         $today = now('Asia/Jakarta')->toDateString();
 
         // Tahun ajaran (periode)
@@ -28,21 +30,18 @@ class GuruDashboardController extends Controller
         $periodeDipilih = $periodeList->firstWhere('id', (int) ($input['periode'] ?? 0)) ?? $periodeAktif;
         $pid = $periodeDipilih?->id;
 
-        // Siswa bimbingan guru ini
-        $base = fn () => Penempatan::where('id_guru', $guru->id)->where('status', 'aktif')
+        // Siswa magang di mitra ini
+        $base = fn () => Penempatan::where('id_mitra', $mitra->id)->where('status', 'aktif')
             ->when($pid, fn ($x) => $x->where('id_periode', $pid));
 
         $stats = [
             'total' => $base()->count(),
             'hadir' => $base()->whereHas('presensi', fn ($x) => $x->whereDate('tanggal', $today)->where('status_kehadiran', 'hadir'))->count(),
-            'mitra' => $base()->distinct()->count('id_mitra'),
         ];
 
-        $query = $base()->with(['siswa', 'mitra.aturan', 'presensi' => fn ($x) => $x->whereDate('tanggal', $today)])
-            ->when($q, fn ($x) => $x->where(fn ($y) => $y
-                ->whereHas('siswa', fn ($z) => $z->where(fn ($w) => $w
-                    ->where('nama', 'like', "%$q%")->orWhere('nis', 'like', "%$q%")->orWhere('kelas', 'like', "%$q%")))
-                ->orWhereHas('mitra', fn ($z) => $z->where('nama_instansi', 'like', "%$q%"))));
+        $query = $base()->with(['siswa', 'presensi' => fn ($x) => $x->whereDate('tanggal', $today)])
+            ->when($q, fn ($x) => $x->whereHas('siswa', fn ($z) => $z->where(fn ($w) => $w
+                ->where('nama', 'like', "%$q%")->orWhere('nis', 'like', "%$q%")->orWhere('kelas', 'like', "%$q%"))));
 
         if ($status === 'hadir' || $status === 'izin') {
             $query->whereHas('presensi', fn ($x) => $x->whereDate('tanggal', $today)->where('status_kehadiran', $status));
@@ -52,15 +51,14 @@ class GuruDashboardController extends Controller
 
         $rows = $query->orderBy(Siswa::select('nama')->whereColumn('siswa.id', 'penempatan.id_siswa'))
             ->paginate($per)->withQueryString()
-            ->through(fn ($p) => $this->baris($p, $today));
+            ->through(fn ($p) => $this->baris($p, $mitra, $aturan));
 
-        return view('guru.dashboard', compact('guru', 'rows', 'q', 'status', 'stats', 'periodeList', 'periodeDipilih'));
+        return view('mitra.dashboard', compact('mitra', 'rows', 'q', 'status', 'stats', 'periodeList', 'periodeDipilih'));
     }
 
-    private function baris(Penempatan $p, string $today): object
+    private function baris(Penempatan $p, Mitra $mitra, $aturan): object
     {
         $pr = $p->presensi->first();
-        $aturan = $p->mitra?->aturan->first();
         $jamMasuk = substr((string) ($aturan->jam_masuk ?? '08:00:00'), 0, 5);
         $jamPulang = substr((string) ($aturan->jam_pulang ?? '16:00:00'), 0, 5);
         $radius = (int) ($aturan->radius_gps ?? 50);
@@ -69,9 +67,7 @@ class GuruDashboardController extends Controller
         $st = in_array($pr?->status_kehadiran, ['hadir', 'izin'], true) ? $pr->status_kehadiran : 'belum';
         $wm = $pr?->waktu_masuk ? substr($pr->waktu_masuk, 0, 5) : null;
         $wp = $pr?->waktu_pulang ? substr($pr->waktu_pulang, 0, 5) : null;
-        $jm = $pr?->jarak_masuk_meter;
         $tepat = $wm ? $wm <= $jamMasuk : null;
-
         $fotoMasuk = $this->foto($pr?->foto_masuk);
         $label = ['hadir' => 'Hadir', 'izin' => 'Izin', 'belum' => 'Belum Presensi'][$st];
 
@@ -79,20 +75,17 @@ class GuruDashboardController extends Controller
             'nama' => $p->siswa->nama,
             'nis' => $p->siswa->nis,
             'kelas' => $p->siswa->kelas,
-            'mitra' => $p->mitra?->nama_instansi,
+            'mitra' => $mitra->nama_instansi,
             'status' => $st,
             'foto' => $fotoMasuk,
             'masuk' => $wm,
-            'pulang' => $wp,
             'tepat' => $tepat,
-            'jarak' => $jm,
-            'akurat' => $jm !== null ? $jm <= $radius : null,
             'ket' => $st === 'izin' ? ($pr->foto_bukti ? 'Surat Dokter Diunggah' : ($pr->catatan ?: 'Izin')) : null,
             'detail' => [
                 'nama' => $p->siswa->nama,
                 'nis' => $p->siswa->nis,
                 'kelas' => $p->siswa->kelas,
-                'mitra' => $p->mitra?->nama_instansi,
+                'mitra' => $mitra->nama_instansi,
                 'tanggal' => now('Asia/Jakarta')->format('d/m/Y'),
                 'status' => $st,
                 'status_label' => $label,
@@ -100,7 +93,7 @@ class GuruDashboardController extends Controller
                 'masuk' => [
                     'waktu' => $wm,
                     'ket' => $wm ? ($tepat ? 'Tepat Waktu' : 'Terlambat, batas ' . $jamMasuk) : null,
-                    'jarak' => $jm,
+                    'jarak' => $pr?->jarak_masuk_meter,
                     'lat' => $pr?->latitude_masuk,
                     'lng' => $pr?->longitude_masuk,
                     'foto' => $fotoMasuk,
