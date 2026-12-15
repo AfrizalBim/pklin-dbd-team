@@ -392,4 +392,20 @@
     }
   });
 
+    // Input bobot nilai (pembimbing): total harus 100%
+  var bobotInputs = document.querySelectorAll('.js-bobot');
+  if (bobotInputs.length) {
+    var hitungBobot = function () {
+      var t = 0;
+      bobotInputs.forEach(function (i) { t += parseFloat(i.value) || 0; });
+      t = Math.round(t * 100) / 100;
+      var box = document.getElementById('bobotTotal'), ok = Math.abs(t - 100) < 0.01;
+      box.querySelector('b').textContent = t;
+      box.classList.toggle('bad', !ok);
+      document.getElementById('bobotSimpan').disabled = !ok;
+    };
+    bobotInputs.forEach(function (i) { i.addEventListener('input', hitungBobot); });
+    hitungBobot();
+  }
+
 })();
