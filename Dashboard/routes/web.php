@@ -27,12 +27,12 @@ Route::middleware('auth')->group(function(){
     
     Route::get('/admin/dashboard',AdminDashboardController::class)->middleware(CheckRole::class.':admin')->name('admin.dashboard');
 
-   Route::get('/guru/dashboard', GuruDashboardController::class)->middleware(CheckRole::class.':guru')->name('guru.dashboard');
+    Route::get('/guru/dashboard', GuruDashboardController::class)->middleware(CheckRole::class.':guru')->name('guru.dashboard');
 
-   Route::get('/mitra/dashboard', MitraDashboardController::class)->middleware(CheckRole::class.':mitra')->name('mitra.dashboard');
+    Route::get('/mitra/dashboard', MitraDashboardController::class)->middleware(CheckRole::class.':mitra')->name('mitra.dashboard');
 });
 
-Route::middleware(CheckRole::class.':admin')->prefix('admin/kelola-data')->name('admin.kelola.')->group(function(){
+Route::middleware(['auth', CheckRole::class.':admin'])->prefix('admin/kelola-data')->name('admin.kelola.')->group(function(){
         Route::get('/',[KelolaDataController::class,'index'])->name('index');
         Route::post('/siswa',[KelolaDataController::class,'storeSiswa'])->name('siswa.store');
         Route::post('/pembimbing',[KelolaDataController::class,'storeGuru'])->name('guru.store');
@@ -61,9 +61,6 @@ Route::middleware(['auth', CheckRole::class.':admin'])->prefix('admin/laporan-re
     Route::get('/cetak',[LaporanRekapController::class,'cetak'])->name('cetak');
 });
 
-Route::middleware(['auth', 'role:guru'])
-    ->prefix('guru')
-    ->name('guru.')
-    ->group(function () {
-        Route::get('/monitoring', [MonitoringController::class, 'index'])->name('monitoring');
-    });
+
+Route::middleware(['auth', CheckRole::class.':guru'])->get('/guru/monitoring', [MonitoringController::class, 'index'])->name('guru.monitoring.index');
+

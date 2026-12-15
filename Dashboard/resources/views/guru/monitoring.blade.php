@@ -4,9 +4,9 @@
 @php
     $menu = [
         ['dashboard', 'dashboard', 'Dashboard', 'guru.dashboard'],
-        ['monitoring', 'check-circle', 'Monitoring Presensi', 'guru.monitoring'],
-        ['laporan', 'file-text', 'Laporan & Rekap', 'guru.laporan.index'],
-        ['penilaian', 'star', 'Penilaian Siswa PKL', 'guru.penilaian'],
+        ['monitoring', 'check-circle', 'Monitoring Presensi', 'guru.monitoring.index'],
+        ['laporan', 'file-text', 'Laporan & Rekap', Null/*'guru.laporan.index'*/],
+        ['penilaian', 'star', 'Penilaian Siswa PKL', Null/*'guru.penilaian*'*/],
     ];
     $taLabel = fn ($p) => 'TA ' . $p->tahun_ajaran . ' - Semester ' . ucfirst($p->semester);
     $opsiStatus = [
@@ -48,7 +48,7 @@
 
   <div class="main">
     <header class="topbar">
-      <form method="GET" action="{{ route('guru.monitoring') }}" class="search">
+      <form method="GET" action="{{ route('guru.monitoring.index') }}" class="search">
         <x-icon name="search" :size="16" />
         <input type="search" name="q" value="{{ $q }}" placeholder="Cari Siswa, NISN, Pembimbing, Mitra...">
         @foreach (request()->except(['q', 'page']) as $k => $v)
@@ -104,7 +104,7 @@
       </div>
 
       <section class="card panel">
-        <form method="GET" action="{{ route('guru.monitoring') }}" class="filter-bar">
+        <form method="GET" action="{{ route('guru.monitoring.index') }}" class="filter-bar">
           @foreach (request()->except(['tanggal', 'mitra', 'status', 'page']) as $k => $v)
             @if (! is_array($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
           @endforeach
