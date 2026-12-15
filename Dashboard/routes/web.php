@@ -1,13 +1,16 @@
 <?php
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\AdminDashboardController;
-use App\Http\Controllers\GuruDashboardController;
-use App\Http\Controllers\MitraDashboardController;
-use App\Http\Controllers\KelolaDataController;
-use App\Http\Controllers\PenempatanController;
-use App\Http\Controllers\MonitoringPresensiController;
-use App\Http\Controllers\LaporanRekapController;
+
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\KelolaDataController;
+use App\Http\Controllers\Admin\PenempatanController;
+use App\Http\Controllers\Admin\MonitoringPresensiController;
+use App\Http\Controllers\Admin\LaporanRekapController;
+
+use App\Http\Controllers\Guru\GuruDashboardController;
+use App\Http\Controllers\Mitra\MitraDashboardController;
+use App\Http\Controllers\Guru\MonitoringController;
 use App\Http\Middleware\CheckRole;
 
 Route::get('/', fn()=>redirect()->route('dashboard'));
@@ -57,3 +60,10 @@ Route::middleware(['auth', CheckRole::class.':admin'])->prefix('admin/laporan-re
     Route::get('/excel',[LaporanRekapController::class,'excel'])->name('excel');
     Route::get('/cetak',[LaporanRekapController::class,'cetak'])->name('cetak');
 });
+
+Route::middleware(['auth', 'role:guru'])
+    ->prefix('guru')
+    ->name('guru.')
+    ->group(function () {
+        Route::get('/monitoring', [MonitoringController::class, 'index'])->name('monitoring');
+    });
