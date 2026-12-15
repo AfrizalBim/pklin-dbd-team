@@ -453,4 +453,17 @@
     });
   }
 
+    // Skala predikat (admin): batas harus menurun A > B > C > D
+  var skalaInputs = document.querySelectorAll('.js-skala');
+  if (skalaInputs.length === 4) {
+    var cekSkala = function () {
+      var v = Array.prototype.map.call(skalaInputs, function (i) { return parseFloat(i.value); });
+      var ok = v.every(function (x) { return !isNaN(x) && x >= 1 && x <= 100; }) && v[0] > v[1] && v[1] > v[2] && v[2] > v[3];
+      document.getElementById('skalaCek').textContent = ok ? '' : 'Batas harus menurun: A > B > C > D, antara 1 dan 100.';
+      document.getElementById('skalaSimpan').disabled = !ok;
+    };
+    skalaInputs.forEach(function (i) { i.addEventListener('input', cekSkala); });
+    cekSkala();
+  }
+
 })();
