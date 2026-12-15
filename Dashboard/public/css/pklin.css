@@ -451,3 +451,12 @@ textarea.fm-input{min-height:72px;resize:vertical}
 .pd-belum{background:#fee2e2;color:#dc2626}
 .bobot-total{font-size:13px;font-weight:600;color:#047857}
 .bobot-total.bad{color:#dc2626}
+
+/* ===== Admin: Kelola Jadwal PKL ===== */
+.kj-table td{vertical-align:middle}
+.kj-table th.c,.kj-table td.c{text-align:center}
+.kj-table .sub{display:block;font-size:12px;color:#64748b;margin-top:2px}
+.kj-table th.aksi,.kj-table td.aksi{text-align:right;width:auto}
+.kj-table .badge{white-space:nowrap}
+.btn-edit-soft{display:inline-flex;align-items:center;background:#dbeafe;color:#1d4ed8;border-radius:6px;padding:6px 14px;font-size:12px;font-weight:600;text-decoration:none}
+.btn-edit-soft:hover{background:#bfdbfe}

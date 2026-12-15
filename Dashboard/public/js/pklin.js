@@ -408,4 +408,49 @@
     hitungBobot();
   }
 
+    // Detail jadwal lokasi PKL (admin)
+  var mjModal = document.getElementById('modalMitraJadwal');
+  if (mjModal) {
+    document.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-mitra-jadwal]');
+      if (!b) return;
+      var d = JSON.parse(b.dataset.mitraJadwal), body = document.getElementById('mitraJadwalBody');
+      var h = function (tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      };
+      body.textContent = '';
+
+      var sec = h('section', 'pm-sec'), g = h('div', 'pm-grid');
+      [['Lokasi PKL', d.nama], ['Alamat', d.alamat], ['Nama DUDI', d.dudi], ['No. Telp', d.no_telp],
+       ['Pembimbing Sekolah', d.guru], ['Total Siswa', d.jml + ' siswa'], ['Tanggal Merah', d.libur + ' tanggal'], ['Status Jadwal', d.status]]
+        .forEach(function (x) {
+          g.appendChild(h('span', 'pm-k', x[0]));
+          g.appendChild(h('span', 'pm-v', x[1] || '-'));
+        });
+      sec.appendChild(g);
+      body.appendChild(sec);
+
+      var js = h('section', 'pm-sec');
+      js.appendChild(h('h4', null, 'Jadwal Senin \u2013 Minggu'));
+      if (!d.jadwal || !d.jadwal.length) {
+        js.appendChild(h('p', 'pm-note', 'Jadwal belum diatur. Klik Edit untuk mengatur jadwal mitra ini.'));
+      } else {
+        var t = h('table', 'rk-detail'), hd = h('tr');
+        ['Hari', 'Status', 'Jam', 'Batas', 'Radius'].forEach(function (c) { hd.appendChild(h('th', null, c)); });
+        t.appendChild(hd);
+        d.jadwal.forEach(function (x) {
+          var tr = h('tr');
+          [x.hari, x.status, x.jam, x.batas, x.radius].forEach(function (c) { tr.appendChild(h('td', null, c)); });
+          t.appendChild(tr);
+        });
+        js.appendChild(t);
+      }
+      body.appendChild(js);
+      mjModal.hidden = false;
+    });
+  }
+
 })();
