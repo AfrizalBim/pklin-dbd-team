@@ -34,9 +34,21 @@ class MitraDashboardController extends Controller
         $base = fn () => Penempatan::where('id_mitra', $mitra->id)->where('status', 'aktif')
             ->when($pid, fn ($x) => $x->where('id_periode', $pid));
 
+        $hitung = fn (string $st) => $base()
+            ->whereHas('presensi', fn ($x) => $x->whereDate('tanggal', $today)->where('status_kehadiran', $st))
+            ->count();
+
+        $total = $base()->count();
+        $hadir = $hitung('hadir');
+        $izin = $hitung('izin');
+        $alpha = $hitung('alpha');
+
         $stats = [
-            'total' => $base()->count(),
-            'hadir' => $base()->whereHas('presensi', fn ($x) => $x->whereDate('tanggal', $today)->where('status_kehadiran', 'hadir'))->count(),
+            'total' => $total,
+            'hadir' => $hadir,
+            'izin' => $izin,
+            'alpha' => $alpha,
+            'belum' => max(0, $total - $hadir - $izin - $alpha),
         ];
 
         $query = $base()->with(['siswa', 'presensi' => fn ($x) => $x->whereDate('tanggal', $today)])
