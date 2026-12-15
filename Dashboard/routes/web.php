@@ -9,8 +9,11 @@ use App\Http\Controllers\Admin\MonitoringPresensiController;
 use App\Http\Controllers\Admin\LaporanRekapController;
 
 use App\Http\Controllers\Guru\GuruDashboardController;
-use App\Http\Controllers\Mitra\MitraDashboardController;
 use App\Http\Controllers\Guru\MonitoringController;
+use App\Http\Controllers\Guru\LaporanController;
+
+
+use App\Http\Controllers\Mitra\MitraDashboardController;
 use App\Http\Middleware\CheckRole;
 
 Route::get('/', fn()=>redirect()->route('dashboard'));
@@ -64,3 +67,8 @@ Route::middleware(['auth', CheckRole::class.':admin'])->prefix('admin/laporan-re
 
 Route::middleware(['auth', CheckRole::class.':guru'])->get('/guru/monitoring', [MonitoringController::class, 'index'])->name('guru.monitoring.index');
 
+Route::middleware(['auth', CheckRole::class. ':guru'])->prefix('/guru/laporan')->name('guru.laporan.')->group(function () {
+        Route::get('/',      [LaporanController::class, 'index'])->name('index');   
+        Route::get('/excel', [LaporanController::class, 'excel'])->name('excel');   
+        Route::get('/cetak', [LaporanController::class, 'cetak'])->name('cetak');   
+    });
