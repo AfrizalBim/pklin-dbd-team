@@ -91,10 +91,13 @@ class DatabaseSeeder extends Seeder{
         );
 
         foreach([
-            ['Disiplin', 20],
+            ['Kedisiplinan', 20],
+            ['Tanggung Jawab', 20],
             ['Kerja Sama', 20],
-            ['Keterampilan', 30],
-            ['Tanggung Jawab', 30],
+            ['Ketelitian', 10],
+            ['Komunikasi', 10],
+            ['Keterampilan', 10],
+            ['Etika & Sopan Santun', 10],
         ] as [$nama, $bobot]){
             AspekPenilaian::firstOrCreate(['nama_aspek' =>$nama], ['bobot' => $bobot]);
         }

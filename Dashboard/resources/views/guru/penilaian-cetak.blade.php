@@ -30,7 +30,7 @@
   <h1>Rekapitulasi Penilaian Siswa PKL</h1>
   <table class="meta">
     <tr><td>Tahun Ajaran</td><td>: {{ $taLabel }}</td><td>Mitra DUDI</td><td>: {{ $namaMitra }}</td></tr>
-    <tr><td>Pembimbing Sekolah</td><td>: {{ $guru->nama }}</td><td>Predikat</td><td>: {{ $namaPredikat }}</td></tr>
+    <tr><td>Pembimbing Sekolah</td><td>: {{ $namaGuru }}</td><td>Predikat</td><td>: {{ $namaPredikat }}</td></tr>
     <tr><td>Dicetak</td><td>: {{ now('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</td><td></td><td></td></tr>
   </table>
 

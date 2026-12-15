@@ -4,9 +4,9 @@
 @php
     $menu = [
         ['dashboard', 'dashboard', 'Dashboard', 'guru.dashboard'],
-        ['monitoring', 'check-circle', 'Monitoring Presensi', 'guru.monitoring'],
+        ['monitoring', 'check-circle', 'Monitoring Presensi', 'guru.monitoring.index'],
         ['laporan', 'file-text', 'Laporan & Rekap', 'guru.laporan.index'],
-        ['penilaian', 'star', 'Penilaian Siswa PKL', 'guru.penilaian'],
+        ['penilaian', 'star', 'Penilaian Siswa PKL', 'guru.penilaian.index'],
     ];
     $taLabel = fn ($p) => 'TA ' . $p->tahun_ajaran . ' - Semester ' . ucfirst($p->semester);
     $paramExport = request()->except(['page', 'per']);
@@ -40,7 +40,7 @@
 
   <div class="main">
     <header class="topbar">
-      <form method="GET" action="{{ route('guru.penilaian') }}" class="search">
+      <form method="GET" action="{{ route('guru.penilaian.index') }}" class="search">
         <x-icon name="search" :size="16" />
         <input type="search" name="q" value="{{ $q }}" placeholder="Cari Siswa, NISN, Pembimbing, Mitra...">
         @foreach (request()->except(['q', 'page']) as $k => $v)
@@ -101,7 +101,7 @@
       </div>
 
       <section class="card panel">
-        <form method="GET" action="{{ route('guru.penilaian') }}" class="filter-bar">
+        <form method="GET" action="{{ route('guru.penilaian.index') }}" class="filter-bar">
           @foreach (request()->except(['mitra', 'predikat', 'page']) as $k => $v)
             @if (! is_array($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
           @endforeach

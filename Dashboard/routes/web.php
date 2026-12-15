@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\LaporanRekapController;
 use App\Http\Controllers\Guru\GuruDashboardController;
 use App\Http\Controllers\Guru\MonitoringController;
 use App\Http\Controllers\Guru\LaporanController;
+use App\Http\Controllers\Guru\PenilaianController;
 
 
 use App\Http\Controllers\Mitra\MitraDashboardController;
@@ -72,3 +73,10 @@ Route::middleware(['auth', CheckRole::class. ':guru'])->prefix('/guru/laporan')-
         Route::get('/excel', [LaporanController::class, 'excel'])->name('excel');   
         Route::get('/cetak', [LaporanController::class, 'cetak'])->name('cetak');   
     });
+
+Route::middleware(['auth', CheckRole::class. ':guru'])->prefix('/guru/penilaian')->name('guru.penilaian.')->group(function () {
+    Route::get('/',       [PenilaianController::class, 'index'])->name('index');                 // guru.penilaian
+    Route::get('/excel',  [PenilaianController::class, 'excel'])->name('excel'); // guru.penilaian.excel
+    Route::get('/cetak',  [PenilaianController::class, 'cetak'])->name('cetak'); // guru.penilaian.cetak
+    Route::put('/bobot',  [PenilaianController::class, 'bobot'])->name('bobot'); // guru.penilaian.bobot
+});
