@@ -4,9 +4,9 @@
 @php
     $menu = [
         ['dashboard', 'dashboard', 'Dashboard', 'mitra.dashboard'],
-        ['monitoring', 'check-circle', 'Monitoring Presensi', null],
-        ['jadwal', 'calendar', 'Kelola Jadwal PKL', null],
-        ['penilaian', 'star', 'Penilaian Siswa PKL', null],
+        ['monitoring', 'check-circle', 'Monitoring Presensi', 'mitra.monitoring'],
+        ['jadwal', 'calendar', 'Kelola Jadwal PKL', 'mitra.jadwal'],
+        ['penilaian', 'star', 'Penilaian Siswa PKL', 'mitra.penilaian'],
     ];
     $taLabel = fn ($p) => 'TA ' . $p->tahun_ajaran . ' - Semester ' . ucfirst($p->semester);
     $opsiStatus = [

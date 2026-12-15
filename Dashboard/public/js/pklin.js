@@ -258,4 +258,138 @@
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') rk.hidden = true; });
   }
 
+    // Edit status presensi (monitoring mitra)
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-status-edit]');
+    if (!b) return;
+    var f = document.getElementById('formStatus');
+    f.action = b.dataset.action;
+    document.getElementById('statusNama').textContent = b.dataset.nama;
+    f.elements['status_kehadiran'].value = b.dataset.status || '';
+    f.elements['catatan'].value = b.dataset.catatan || '';
+    document.getElementById('modalStatus').hidden = false;
+  });
+
+    // Kelola Jadwal PKL (mitra): detail dan edit
+  var fj = document.getElementById('formJadwal');
+  if (fj) {
+    var kolom = ['jam_masuk', 'jam_keluar', 'batas_menit', 'radius_gps'];
+    var atur = function () {
+      var libur = fj.elements['status'].value === 'libur';
+      document.getElementById('jadwalFields').hidden = libur;
+      document.getElementById('jadwalLiburNote').hidden = !libur;
+      kolom.forEach(function (n) { fj.elements[n].required = !libur; });
+    };
+    fj.elements['status'].addEventListener('change', atur);
+
+    document.addEventListener('click', function (ev) {
+      var e = ev.target.closest('[data-jadwal-edit]');
+      if (e) {
+        var d = e.dataset;
+        fj.action = d.action;
+        document.getElementById('jadwalHari').textContent = d.hari;
+        fj.elements['status'].value = d.status;
+        fj.elements['jam_masuk'].value = d.jamMasuk || '';
+        fj.elements['jam_keluar'].value = d.jamKeluar || '';
+        fj.elements['batas_menit'].value = d.batas || '';
+        fj.elements['radius_gps'].value = d.radius || '';
+        atur();
+        document.getElementById('modalJadwalEdit').hidden = false;
+        return;
+      }
+      var v = ev.target.closest('[data-jadwal-detail]');
+      if (v) {
+        var info = JSON.parse(v.dataset.jadwalDetail), body = document.getElementById('jadwalDetailBody');
+        body.textContent = '';
+        Object.keys(info).forEach(function (k) {
+          var a = document.createElement('span'); a.className = 'dl-k'; a.textContent = k;
+          var b = document.createElement('span'); b.className = 'dl-v'; b.textContent = info[k] || '-';
+          body.appendChild(a); body.appendChild(b);
+        });
+        document.getElementById('modalJadwalDetail').hidden = false;
+      }
+    });
+  }
+
+    // Tanggal merah (mitra): edit dan hapus
+  document.addEventListener('click', function (ev) {
+    var e = ev.target.closest('[data-libur-edit]');
+    if (e) {
+      var f = document.getElementById('formLiburEdit'), d = e.dataset;
+      f.action = d.action;
+      f.elements['tanggal'].value = d.tanggal;
+      f.elements['keterangan'].value = d.keterangan;
+      f.elements['jenis'].value = d.jenis;
+      document.getElementById('modalLiburEdit').hidden = false;
+      return;
+    }
+    var h = ev.target.closest('[data-libur-hapus]');
+    if (h) {
+      document.getElementById('formLiburHapus').action = h.dataset.action;
+      document.getElementById('liburHapusTeks').textContent =
+        'Hapus tanggal merah "' + h.dataset.nama + '" (' + h.dataset.tanggal + ')? Data yang dihapus tidak dapat dikembalikan.';
+      document.getElementById('modalLiburHapus').hidden = false;
+    }
+  });
+
+    // Penilaian siswa (mitra): detail dan input/edit nilai
+  document.addEventListener('click', function (ev) {
+    var e = ev.target.closest('[data-nilai-edit]');
+    if (e) {
+      var f = document.getElementById('formNilai'), d = e.dataset, data = JSON.parse(d.nilai);
+      f.action = d.action;
+      document.getElementById('nilaiJudul').textContent = d.judul;
+      document.getElementById('nilaiNama').textContent = d.nama;
+      Object.keys(data.nilai).forEach(function (id) {
+        var el = document.getElementById('nl-' + id);
+        if (el) el.value = data.nilai[id] === null ? '' : data.nilai[id];
+      });
+      f.elements['catatan'].value = data.catatan || '';
+      document.getElementById('modalNilai').hidden = false;
+      return;
+    }
+
+    var v = ev.target.closest('[data-nilai-detail]');
+    if (v) {
+      var info = JSON.parse(v.dataset.nilaiDetail), body = document.getElementById('nilaiDetailBody');
+      var h = function (tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text != null) n.textContent = text;
+        return n;
+      };
+      body.textContent = '';
+
+      var sec = h('section', 'pm-sec'), g = h('div', 'pm-grid');
+      [['Nama', info.nama], ['NIS', info.nis], ['Kelas', info.kelas], ['Nilai Akhir', info.akhir], ['Predikat', info.predikat]]
+        .forEach(function (x) {
+          g.appendChild(h('span', 'pm-k', x[0]));
+          g.appendChild(h('span', 'pm-v', x[1] || '-'));
+        });
+      sec.appendChild(g);
+      body.appendChild(sec);
+
+      var rs = h('section', 'pm-sec');
+      rs.appendChild(h('h4', null, 'Rincian Nilai per Aspek'));
+      var t = h('table', 'rk-detail'), hd = h('tr');
+      ['Aspek', 'Bobot', 'Nilai'].forEach(function (c) { hd.appendChild(h('th', null, c)); });
+      t.appendChild(hd);
+      info.rincian.forEach(function (x) {
+        var tr = h('tr');
+        [x.aspek, x.bobot + '%', x.nilai === null ? '-' : x.nilai].forEach(function (c) { tr.appendChild(h('td', null, c)); });
+        t.appendChild(tr);
+      });
+      rs.appendChild(t);
+      body.appendChild(rs);
+
+      if (info.catatan) {
+        var cs = h('section', 'pm-sec');
+        cs.appendChild(h('h4', null, 'Catatan'));
+        cs.appendChild(h('p', 'pm-note', info.catatan));
+        body.appendChild(cs);
+      }
+      document.getElementById('modalNilaiDetail').hidden = false;
+    }
+  });
+
 })();

@@ -392,3 +392,48 @@ textarea.fm-input{min-height:72px;resize:vertical}
 .pb-table .lb.muted{color:#64748b}
 .pb-table .b-belum{background:#fee2e2;color:#dc2626}
 .pb-table .b-alpha{background:#ef4444;color:#fff}
+
+/* ===== Mitra: Edit Status presensi ===== */
+.aksi-btns{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.btn-edit-status{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#1e293b;border:1px solid #d7deec;border-radius:6px;padding:6px 12px;font:inherit;font-size:12px;font-family:var(--mono);cursor:pointer;white-space:nowrap}
+.btn-edit-status:hover{background:var(--blue-l)}
+.mon-table td.aksi{width:auto}
+
+/* ===== Mitra: Kelola Jadwal PKL ===== */
+.jd-stats .lbl{font-family:var(--font);letter-spacing:0;font-size:13px;color:#475569}
+.jd-stats .stat-val{margin-top:6px}
+.jd-stats .stat-val b{font-size:26px}
+.count-red{background:#fee2e2;color:#dc2626}
+.jd-head{padding:18px 22px 12px}
+.jd-head h2{margin:0;font-size:16px;font-weight:600}
+.jd-head p{margin:4px 0 0;font-size:12px;color:#64748b}
+.jd-table th.c,.jd-table td.c{text-align:center}
+.jd-table td{vertical-align:middle;padding-top:12px;padding-bottom:12px}
+.jd-table td.aksi{width:auto}
+.b-libur{background:#e5e7eb;color:#475569}
+.btn-outline.sm,.btn-primary.sm{padding:6px 12px;font-size:12px;border-radius:6px}
+.aksi-btns{display:flex;gap:8px;justify-content:flex-end;align-items:center}
+
+/* ===== Mitra: Daftar Tanggal Merah ===== */
+.jd-head-flex{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.jd-table .sub{display:block;font-size:12px;color:#64748b;margin-top:2px}
+.jd-table th.aksi,.jd-table td.aksi{text-align:right}
+.b-merah{background:#fee2e2;color:#dc2626}
+.btn-edit-plain{background:#fff;color:#1e293b;border:1px solid #d7deec;border-radius:6px;padding:6px 14px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.btn-edit-plain:hover{background:var(--blue-l)}
+.btn-hapus{background:#fee2e2;color:#dc2626;border:0;border-radius:6px;padding:6px 14px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.btn-hapus:hover{background:#fecaca}
+
+/* ===== Mitra: Penilaian Siswa PKL ===== */
+.pn-wrap{overflow-x:auto}
+.pn-table{min-width:1280px}
+.pn-table th.c,.pn-table td.c{text-align:center}
+.pn-table th{white-space:normal;line-height:1.3}
+.pn-table td{vertical-align:middle}
+.pn-table .sub{display:block;font-size:12px;color:#64748b;margin-top:2px}
+.aksi-center{justify-content:center}
+.pn-table th:first-child,.pn-table td:first-child{position:sticky;left:0;z-index:2;background:#fff;min-width:170px}
+.pn-table thead th:first-child{background:#edf3ff}
+.pn-table th:last-child,.pn-table td:last-child{position:sticky;right:0;z-index:2;background:#fff;box-shadow:-6px 0 8px -6px rgba(15,23,42,.12);min-width:180px}
+.pn-table thead th:last-child{background:#edf3ff}
+.pn-table tbody tr:hover td:first-child,.pn-table tbody tr:hover td:last-child{background:#fafbff}
