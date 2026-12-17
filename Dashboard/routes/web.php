@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\KelolaDataController;
 use App\Http\Controllers\Admin\PenempatanController;
 use App\Http\Controllers\Admin\MonitoringPresensiController;
 use App\Http\Controllers\Admin\LaporanRekapController;
+use App\Http\Controllers\Admin\JadwalController;
 
 use App\Http\Controllers\Guru\GuruDashboardController;
 use App\Http\Controllers\Guru\MonitoringController;
@@ -63,6 +64,16 @@ Route::middleware(['auth', CheckRole::class.':admin'])->prefix('admin/laporan-re
     Route::get('/',[LaporanRekapController::class,'index'])->name('index');
     Route::get('/excel',[LaporanRekapController::class,'excel'])->name('excel');
     Route::get('/cetak',[LaporanRekapController::class,'cetak'])->name('cetak');
+});
+
+Route::middleware(['auth', CheckRole::class.':admin'])->prefix('admin/kelola-jadwal')->name('admin.jadwal.')->group(function () {
+    Route::get('/', [JadwalController::class,'index'])->name('index');
+    Route::get('/{mitra}/edit', [JadwalController::class,'edit'])->name('edit');
+    Route::put('/{mitra}/hari/{hari}', [JadwalController::class,'update'])->name('update');
+
+    Route::post('/{mitra}/libur', [JadwalController::class,'liburStore'])->name('libur.store');
+    Route::put('/{mitra}/libur/{libur}', [JadwalController::class,'liburUpdate'])->name('libur.update');
+    Route::delete('/{mitra}/libur/{libur}', [JadwalController::class,'liburDestroy'])->name('libur.destroy');
 });
 
 

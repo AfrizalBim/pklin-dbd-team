@@ -47,8 +47,8 @@
               <td class="strong">{{ $j->nama }}</td>
               <td class="c strong">@if ($j->masukLabel){{ $j->masukLabel }}@else<span class="dash">----------</span>@endif</td>
               <td class="c strong">@if ($j->keluarLabel){{ $j->keluarLabel }}@else<span class="dash">----------</span>@endif</td>
-              <td class="c strong">@if ($j->status === 'masuk' && $j->batas !== null){{ $j->batas }} Menit@else<span class="dash">------</span>@endif</td>
-              <td class="c strong">@if ($j->radius){{ $j->radius }} m@else<span class="dash">----------</span>@endif</td>
+              <td class="c strong">@if ($j->status === 'masuk' && $j->batas !== null){{ $j->batas }} Menit @else<span class="dash">------</span>@endif</td>
+              <td class="c strong">@if ($j->radius){{ $j->radius }} m @else<span class="dash">----------</span>@endif</td>
               <td class="c">
                 @if ($j->status === 'masuk')<span class="badge b-hadir">&bull; MASUK</span>
                 @else<span class="badge b-libur">&bull; LIBUR</span>@endif
