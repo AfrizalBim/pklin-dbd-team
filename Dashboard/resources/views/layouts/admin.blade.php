@@ -12,7 +12,7 @@
         ['monitoring', 'pin', 'Monitoring Presensi Global', 'admin.monitoring.index'],
         ['laporan', 'chart', 'Laporan & Rekap', 'admin.laporan.index'],
         ['jadwal', 'tag', 'Kelola Jadwal PKL', 'admin.jadwal.index'],
-        ['penilaian', 'star', 'Penilaian Siswa PKL', 'admin.penilaian.index'],
+        ['penilaian', 'star', 'Penilaian Siswa PKL', Null/*'admin.penilaian.index'*/],
     ];
 @endphp
 
