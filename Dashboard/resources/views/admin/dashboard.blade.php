@@ -8,8 +8,8 @@
         ['penempatan', 'building', 'Penempatan PKL', 'admin.penempatan.index'],
         ['monitoring', 'pin', 'Monitoring Presensi Global', 'admin.monitoring.index'],
         ['laporan', 'chart', 'Laporan & Rekap', 'admin.laporan.index'],
-        ['jadwal', 'tag', 'Kelola Jadwal PKL', null],
-        ['penilaian', 'star', 'Penilaian Siswa PKL', null],
+        ['jadwal', 'tag', 'Kelola Jadwal PKL', 'admin.jadwal.index'],
+        ['penilaian', 'star', 'Penilaian Siswa PKL', 'admin.penilaian.index'],
     ];
     $tabs = [
         'siswa'      => ['Data Siswa (NIS)', $stats['totalSiswa'], 'graduation'],
