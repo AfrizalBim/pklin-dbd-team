@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\PenempatanController;
 use App\Http\Controllers\Admin\MonitoringPresensiController;
 use App\Http\Controllers\Admin\LaporanRekapController;
 use App\Http\Controllers\Admin\JadwalController;
+use App\Http\Controllers\Admin\PenilaianController as AdminPenilaianController;
 
 use App\Http\Controllers\Guru\GuruDashboardController;
 use App\Http\Controllers\Guru\MonitoringController;
@@ -76,6 +77,14 @@ Route::middleware(['auth', CheckRole::class.':admin'])->prefix('admin/kelola-jad
     Route::delete('/{mitra}/libur/{libur}', [JadwalController::class,'liburDestroy'])->name('libur.destroy');
 });
 
+
+Route::middleware(['auth', CheckRole::class.':admin'])->prefix('admin/penilaian')->name('admin.penilaian.')->group(function () {
+    Route::get('/', [AdminPenilaianController::class, 'index'])->name('index');
+    Route::get('/excel', [AdminPenilaianController::class, 'excel'])->name('excel');
+    Route::get('/cetak', [AdminPenilaianController::class, 'cetak'])->name('cetak');
+    Route::put('/skala', [AdminPenilaianController::class, 'skala'])->name('skala');
+    Route::put('/{penempatan}', [AdminPenilaianController::class, 'simpan'])->name('simpan');
+});
 
 Route::middleware(['auth', CheckRole::class.':guru'])->get('/guru/monitoring', [MonitoringController::class, 'index'])->name('guru.monitoring.index');
 

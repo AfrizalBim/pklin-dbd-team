@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
 use App\Models\{AspekPenilaian, Mitra, Penempatan, Penilaian, Periode, Siswa};
+use App\Support\Predikat;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -13,14 +14,6 @@ use Illuminate\Support\Facades\Validator;
 
 class PenilaianController extends Controller
 {
-
-    /** Predikat: kode => [batas minimum, label]. Urut dari tertinggi. */
-    private const PREDIKAT = [
-        'A' => [90, 'Sangat Baik'],
-        'B' => [80, 'Baik'],
-        'C' => [70, 'Cukup'],
-        'D' => [0,  'Kurang'],
-    ];
 
     public function index(Request $request)
     {
@@ -87,7 +80,7 @@ class PenilaianController extends Controller
         ];
 
         foreach ($d['tampil'] as $i => $r) {
-            $nilaiAspek = collect($r->detail['aspek'])->map(fn ($a) => $a['nilai'] ?? '-')->all();
+            $nilaiAspek = collect($r->detail['rincian'])->map(fn ($a) => $a['nilai'] ?? '-')->all();
             $baris[] = array_merge(
                 [$i + 1, $r->nama, (string) $r->nis, $r->kelas, $r->mitra ?? '-', $r->dudi ?? '-'],
                 $nilaiAspek,
@@ -161,7 +154,7 @@ class PenilaianController extends Controller
         $in = $request->validate([
             'q' => 'nullable|string|max:100',
             'mitra' => 'nullable|integer',
-            'predikat' => 'nullable|in:A,B,C,D,belum',
+            'predikat' => 'nullable|in:A,B,C,D,E,belum',
             'per' => 'nullable|in:5,10,25,50',
             'periode' => 'nullable|integer',
         ]);
@@ -241,13 +234,13 @@ class PenilaianController extends Controller
             'guru' => $guru, 'q' => $q, 'per' => $per, 'aspek' => $aspek,
             'semua' => $semua, 'tampil' => $tampil, 'stats' => $stats,
             'mitraId' => $mitraId, 'mitraList' => $mitraList,
-            'predikat' => $predikat, 'predikatList' => collect(self::PREDIKAT)->map(fn ($v) => $v[1])->all(),
+            'predikat' => $predikat, 'predikatList' => Predikat::LABEL,
             'periodeList' => $periodeList, 'periodeDipilih' => $periodeDipilih,
             'filterTeks' => implode('; ', $filter),
         ];
     }
 
-    private function cari(Builder $query, string $q): Builder
+    protected function cari(Builder $query, string $q): Builder
     {
         $like = '%' . addcslashes(mb_strtolower($q), '%_\\') . '%';
 
@@ -267,9 +260,9 @@ class PenilaianController extends Controller
      *  nilaiDudi  = rata-rata nilai seluruh aspek
      *  akhir      = rata-rata tertimbang: sum(nilai x bobot) / sum(bobot)
      */
-    private function hitung(Penempatan $p, ?Penilaian $pn, Collection $aspek): object
+    protected function hitung(Penempatan $p, ?Penilaian $pn, Collection $aspek): object
     {
-        $map = $pn ? $pn->detail->pluck('nilai', 'id_aspek') : collect();
+        $map = $pn ? $pn->detail->pluck('nilai', 'id_aspek_penilaian') : collect();
         $sudah = $pn !== null && $aspek->isNotEmpty()
             && $aspek->every(fn ($a) => $map->get($a->id) !== null);
 
@@ -282,11 +275,12 @@ class PenilaianController extends Controller
             $akhir = $totalBobot > 0
                 ? $aspek->sum(fn ($a) => (float) $map->get($a->id) * (float) $a->bobot) / $totalBobot
                 : $nilaiDudi;
-            [$predikat, $predikatLabel] = $this->tentukanPredikat($akhir);
+            $predikat = Predikat::tentukan($akhir);
+            $predikatLabel = Predikat::label($predikat);
         }
 
         $rincian = $aspek->map(fn ($a) => [
-            'nama' => $a->nama_aspek,
+            'aspek' => $a->nama_aspek,
             'bobot' => (float) $a->bobot,
             'nilai' => $map->get($a->id) !== null ? (float) $map->get($a->id) : null,
             'kontribusi' => ($map->get($a->id) !== null && $totalBobot > 0)
@@ -318,21 +312,10 @@ class PenilaianController extends Controller
                 'akhir' => $akhir !== null ? $this->angka($akhir) : null,
                 'predikat' => $predikat,
                 'predikatLabel' => $predikatLabel,
-                'aspek' => $rincian,
+                'rincian' => $rincian,
                 'catatan' => $pn?->catatan,
             ],
         ];
-    }
-
-    private function tentukanPredikat(float $nilai): array
-    {
-        foreach (self::PREDIKAT as $kode => [$min, $label]) {
-            if ($nilai >= $min) {
-                return [$kode, $label];
-            }
-        }
-
-        return ['D', self::PREDIKAT['D'][1]];
     }
 
     private function labelPredikat(string $kode): string
@@ -340,11 +323,11 @@ class PenilaianController extends Controller
         return match (true) {
             $kode === '' => 'Semua Predikat',
             $kode === 'belum' => 'Nilai Belum Diinput',
-            default => $kode . ' (' . self::PREDIKAT[$kode][1] . ')',
+            default => $kode . ' (' . Predikat::label($kode) . ')',
         };
     }
 
-    private function angka(float $v): string
+    protected function angka(float $v): string
     {
         return rtrim(rtrim(number_format($v, 1, ',', '.'), '0'), ',') ?: '0';
     }
