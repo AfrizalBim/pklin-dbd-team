@@ -6,7 +6,7 @@
         ['dashboard', 'dashboard', 'Dashboard', 'mitra.dashboard'],
         ['monitoring', 'pin', 'Monitoring Presensi', 'mitra.monitoring'],
         ['jadwal', 'calendar', 'Kelola Jadwal PKL', 'mitra.jadwal'],
-        ['penilaian', 'star', 'Penilaian Siswa PKL', Null /*'mitra.penilaian'*/],
+        ['penilaian', 'star', 'Penilaian Siswa PKL', 'mitra.penilaian'],
     ];
     $taLabel = fn ($p) => 'TA ' . $p->tahun_ajaran . ' - Semester ' . ucfirst($p->semester);
     $paramPeriode = array_filter(['periode' => request('periode')]);

@@ -19,6 +19,7 @@ use App\Http\Controllers\Guru\PenilaianController;
 use App\Http\Controllers\Mitra\MitraDashboardController;
 use App\Http\Controllers\Mitra\JadwalController as MitraJadwalController;
 use App\Http\Controllers\Mitra\MonitoringController as MitraMonitoringController;
+use App\Http\Controllers\Mitra\PenilaianController as MitraPenilaianController;
 
 use App\Http\Middleware\CheckRole;
 
@@ -116,4 +117,9 @@ Route::middleware(['auth', CheckRole::class.':mitra'])->prefix('mitra/jadwal')->
 Route::middleware(['auth', CheckRole::class.':mitra'])->prefix('mitra/monitoring')->group(function () {
     Route::get('/', [MitraMonitoringController::class, 'index'])->name('mitra.monitoring');
     Route::put('/presensi/{penempatan}', [MitraMonitoringController::class, 'ubahStatus'])->whereNumber('penempatan')->name('mitra.presensi.status');
+});
+
+Route::middleware(['auth', CheckRole::class.':mitra'])->prefix('mitra/penilaian')->group(function () {
+    Route::get('/', [MitraPenilaianController::class, 'index'])->name('mitra.penilaian');
+    Route::put('/{penempatan}', [MitraPenilaianController::class, 'simpan'])->whereNumber('penempatan')->name('mitra.penilaian.simpan');
 });
