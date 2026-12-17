@@ -17,6 +17,7 @@ use App\Http\Controllers\Guru\PenilaianController;
 
 
 use App\Http\Controllers\Mitra\MitraDashboardController;
+use App\Http\Controllers\Mitra\JadwalController as MitraJadwalController;
 use App\Http\Middleware\CheckRole;
 
 Route::get('/', fn()=>redirect()->route('dashboard'));
@@ -99,4 +100,13 @@ Route::middleware(['auth', CheckRole::class. ':guru'])->prefix('/guru/penilaian'
     Route::get('/excel',  [PenilaianController::class, 'excel'])->name('excel'); // guru.penilaian.excel
     Route::get('/cetak',  [PenilaianController::class, 'cetak'])->name('cetak'); // guru.penilaian.cetak
     Route::put('/bobot',  [PenilaianController::class, 'bobot'])->name('bobot'); // guru.penilaian.bobot
+});
+
+Route::middleware(['auth', CheckRole::class.':mitra'])->prefix('mitra/jadwal')->group(function () {
+    Route::get('/', [MitraJadwalController::class, 'index'])->name('mitra.jadwal');
+    Route::put('/hari/{hari}', [MitraJadwalController::class, 'update'])->whereNumber('hari')->name('mitra.jadwal.update');
+
+    Route::post('/libur', [MitraJadwalController::class, 'liburStore'])->name('mitra.libur.store');
+    Route::put('/libur/{libur}', [MitraJadwalController::class, 'liburUpdate'])->whereNumber('libur')->name('mitra.libur.update');
+    Route::delete('/libur/{libur}', [MitraJadwalController::class, 'liburDestroy'])->whereNumber('libur')->name('mitra.libur.destroy');
 });

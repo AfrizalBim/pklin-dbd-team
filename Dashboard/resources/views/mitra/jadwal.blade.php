@@ -4,9 +4,9 @@
 @php
     $menu = [
         ['dashboard', 'dashboard', 'Dashboard', 'mitra.dashboard'],
-        ['monitoring', 'pin', 'Monitoring Presensi', 'mitra.monitoring'],
+        ['monitoring', 'pin', 'Monitoring Presensi', Null /*'mitra.monitoring'*/],
         ['jadwal', 'calendar', 'Kelola Jadwal PKL', 'mitra.jadwal'],
-        ['penilaian', 'star', 'Penilaian Siswa PKL', 'mitra.penilaian'],
+        ['penilaian', 'star', 'Penilaian Siswa PKL', Null /*'mitra.penilaian'*/],
     ];
     $taLabel = fn ($p) => 'TA ' . $p->tahun_ajaran . ' - Semester ' . ucfirst($p->semester);
     $paramPeriode = array_filter(['periode' => request('periode')]);
@@ -137,8 +137,8 @@
                     <td class="strong">{{ $j->nama }}</td>
                     <td class="c strong">@if ($j->masukLabel){{ $j->masukLabel }}@else<span class="dash">----------</span>@endif</td>
                     <td class="c strong">@if ($j->keluarLabel){{ $j->keluarLabel }}@else<span class="dash">----------</span>@endif</td>
-                    <td class="c strong">@if ($j->status === 'masuk' && $j->batas !== null){{ $j->batas }} Menit@else<span class="dash">------</span>@endif</td>
-                    <td class="c strong">@if ($j->radius){{ $j->radius }} m@else<span class="dash">----------</span>@endif</td>
+                    <td class="c strong">@if ($j->status === 'masuk' && $j->batas !== null){{ $j->batas }} Menit @else<span class="dash">------</span>@endif</td>
+                    <td class="c strong">@if ($j->radius){{ $j->radius }} m @else<span class="dash">----------</span>@endif</td>
                     <td class="c">
                       @if ($j->status === 'masuk')<span class="badge b-hadir">&bull; MASUK</span>
                       @else<span class="badge b-libur">&bull; LIBUR</span>@endif
