@@ -6,14 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class HariLibur extends Model
 {
-    protected $table = 'hari_libur';
-    protected $guarded = ['id'];
-
-    protected $casts = [
-        'tanggal' => 'date',
+    public const JENIS = [
+        'nasional' => 'Libur Nasional',
+        'cuti'     => 'Cuti Bersama',
+        'mitra'    => 'Kebijakan Mitra',
     ];
 
-    public function mitra(){
-        return $this->belongsTo(Mitra::class, 'id_mitra');
-    }
+    protected $table = 'hari_libur';
+
+    protected $fillable = ['id_mitra', 'tanggal', 'keterangan', 'jenis'];
+
+    protected $casts = ['tanggal' => 'date'];
 }
