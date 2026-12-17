@@ -7,9 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 class Aturan extends Model
 {
     protected $table = 'aturan';
-    protected $guarded = ['id'];
 
-    public function mitra() {
-        return $this->belongsTo(Mitra::class, 'id_mitra');
-    }
+    protected $fillable = ['id_mitra', 'hari', 'status', 'jam_masuk', 'jam_pulang', 'batas_menit', 'radius_gps'];
 }
