@@ -183,7 +183,6 @@ a.pg:hover{background:var(--blue-l)}
 .welcome-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:34px}
 .welcome-row h1{margin:0;font-size:30px;font-weight:700;letter-spacing:-.01em}
 .refresh{border:0;background:transparent;color:#1e3a8a;cursor:pointer;padding:2px;margin-left:4px;display:inline-grid;place-items:center}
-.welcome-admin .stats{background:#f1f5fd;border-radius:var(--radius);padding:16px}
 .tabs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px 0;background:#f8faff;flex-wrap:wrap}
 .tabs-row .tabs{padding:0}
 .tabs-row .filter{margin-bottom:6px;padding:9px 14px;font-size:13px;font-family:var(--font)}
@@ -308,10 +307,6 @@ textarea.fm-input{min-height:72px;resize:vertical}
 .btn-danger:hover{background:#b91c1c}
 
 /* ===== Penempatan PKL ===== */
-.pl-stats{display:grid;grid-template-columns:repeat(3,minmax(0,240px));gap:16px}
-.pl-stat{display:flex;justify-content:space-between;align-items:center;padding:16px 20px}
-.pl-stat .stat-val{margin-top:6px}
-.pl-stat .stat-val b{font-size:26px}
 .stat-ico.orange{background:#fef3c7;color:#d97706}
 .orange{color:#d97706}
 .st{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:6px 14px;font-size:12px;font-weight:600;line-height:1.3;border:1px solid transparent}
@@ -321,7 +316,6 @@ textarea.fm-input{min-height:72px;resize:vertical}
 .muted-it{font-style:italic;color:#94a3b8;font-size:13px}
 .btn-plot{border:0;background:var(--blue-l);color:#1d4ed8;border-radius:6px;padding:7px 12px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
 .btn-plot:hover{background:#d6e4ff}
-@media (max-width:900px){.pl-stats{grid-template-columns:1fr}}
 
 /* ===== Monitoring Presensi Global ===== */
 .stat-ico.amber{background:#fef3c7;color:#d97706}

@@ -87,16 +87,16 @@
           <h1>Selamat Datang, {{ auth()->user()->name }}</h1>
           <p class="welcome-sub">Manajemen terpusat identitas siswa Praktik Kerja Lapangan (PKL), kuota guru pembimbing sekolah, data mitra DUDI, serta kontrol kredensial presensi mandiri.</p>
         </div>
-        <div class="stats stats-4">
-          <div class="card stat"><div class="stat-top"><span class="mono lbl">TOTAL SISWA</span><span class="ico-sm blue"><x-icon name="users" :size="15" /></span></div>
-            <div class="stat-val"><b>{{ $stats['totalSiswa'] }}</b><span class="mono">Siswa Terdaftar</span></div></div>
-          <div class="card stat"><div class="stat-top"><span class="mono lbl">PEMBIMBING AKTIF</span><span class="ico-sm"><x-icon name="user-check" :size="15" /></span></div>
-            <div class="stat-val"><b>{{ $stats['totalPb'] }}</b><span class="mono">Guru Sekolah</span></div></div>
-          <div class="card stat"><div class="stat-top"><span class="mono lbl">MITRA DUDI</span><span class="ico-sm"><x-icon name="building" :size="15" /></span></div>
-            <div class="stat-val"><b>{{ $stats['totalDudi'] }}</b><span class="mono">Perusahaan</span></div></div>
-          <div class="card stat"><div class="stat-top"><span class="mono lbl">PRESENSI HARI INI</span><span class="ico-sm green"><x-icon name="user-check" :size="15" /></span></div>
-            <div class="stat-val"><b class="green">{{ $stats['hadir'] }}</b><span class="mono">/ {{ $stats['totalSiswa'] }} Hadir</span></div>
-            <div class="mono mini"><span class="c-blue">{{ $stats['izin'] }} Izin</span> &bull; <span class="c-red">{{ $stats['alpha'] }} Alpha/Libur</span></div></div>
+        <div class="stats stats-4 mon-stats">
+          <div class="card stat"><div class="stat-top"><span class="mono lbl">TOTAL SISWA</span><span class="stat-ico blue"><x-icon name="users" :size="18" /></span></div>
+            <div class="stat-val"><b>{{ $stats['totalSiswa'] }}</b><span>Siswa Terdaftar</span></div></div>
+          <div class="card stat"><div class="stat-top"><span class="mono lbl">PEMBIMBING AKTIF</span><span class="stat-ico blue"><x-icon name="user-check" :size="18" /></span></div>
+            <div class="stat-val"><b>{{ $stats['totalPb'] }}</b><span>Guru Sekolah</span></div></div>
+          <div class="card stat"><div class="stat-top"><span class="mono lbl">MITRA DUDI</span><span class="stat-ico blue"><x-icon name="building" :size="18" /></span></div>
+            <div class="stat-val"><b>{{ $stats['totalDudi'] }}</b><span>Perusahaan</span></div></div>
+          <div class="card stat"><div class="stat-top"><span class="mono lbl">PRESENSI HARI INI</span><span class="stat-ico green"><x-icon name="user-check" :size="18" /></span></div>
+            <div class="stat-val"><b class="green">{{ $stats['hadir'] }}</b><span>/ {{ $stats['totalSiswa'] }} Hadir</span></div>
+            <div class="mini"><span class="c-blue">{{ $stats['izin'] }} Izin</span> &bull; <span class="c-red">{{ $stats['alpha'] }} Alpha/Libur</span></div></div>
         </div>
       </section>
 
@@ -151,7 +151,7 @@
               @elseif ($tab === 'pembimbing')
                 <tr><th>Nama &amp; NIP</th><th>Email</th><th>No. Telp</th><th>Siswa Bimbingan</th></tr>
               @else
-                <tr><th>Nama Perusahaan</th><th>Nama Pembimbing</th><th>Alamat</th><th>No. Telp</th><th>Siswa Magang</th></tr>
+                <tr><th>Nama Perusahaan</th><th>Nama Dudi</th><th>Alamat</th><th>No. Telp</th><th>Siswa Magang</th></tr>
               @endif
             </thead>
             <tbody>
