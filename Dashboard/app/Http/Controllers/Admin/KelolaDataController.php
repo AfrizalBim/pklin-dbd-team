@@ -61,7 +61,7 @@ class KelolaDataController extends Controller
         if ($tab === 'siswa') {
             $rows = Siswa::with(['user', 'penempatan' => fn ($x) => $aktif($x)->latest('id'), 'penempatan.mitra', 'penempatan.guru'])
                 ->when($q, fn ($x) => $x->where(fn ($y) => $y->where('nama', 'like', "%$q%")->orWhere('nis', 'like', "%$q%")->orWhere('kelas', 'like', "%$q%")))
-                ->when($jur, fn ($x) => $x->where(fn ($y) => $y->where('kelas', 'like', "% $jur")->orWhere('kelas', 'like', "% $jur %")))
+                ->when($jur, fn ($x) => $x->where('kelas', $jur))
                 ->when($penempatan === 'sudah', fn ($x) => $x->whereHas('penempatan', $aktif))
                 ->when($penempatan === 'belum', fn ($x) => $x->whereDoesntHave('penempatan', $aktif))
                 ->when($guruId, fn ($x) => $x->whereHas('penempatan', fn ($y) => $aktif($y)->where('id_guru', $guruId)))
@@ -119,9 +119,7 @@ class KelolaDataController extends Controller
                 });
         }
 
-        $jurusanList = Siswa::distinct()->pluck('kelas')
-            ->map(fn ($k) => preg_match('/^(?:X|XI|XII)\s+(.+?)(?:\s+\d+)?$/i', trim($k), $m) ? strtoupper($m[1]) : null)
-            ->filter()->unique()->sort()->values();
+        $jurusanList = Siswa::distinct()->orderBy('kelas')->pluck('kelas');
         $guruList = Guru::orderBy('nama')->get(['id', 'nama']);
         $mitraList = Mitra::orderBy('nama_instansi')->get(['id', 'nama_instansi']);
         $counts = ['siswa' => Siswa::count(), 'pembimbing' => Guru::count(), 'mitra' => Mitra::count()];

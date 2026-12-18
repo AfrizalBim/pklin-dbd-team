@@ -56,7 +56,7 @@
 
       @if ($tab === 'siswa')
         <select name="jurusan" class="sel" onchange="this.form.submit()">
-          <option value="">Semua Jurusan</option>
+          <option value="">Semua Kelas &amp; Jurusan</option>
           @foreach ($jurusanList as $j)<option value="{{ $j }}" @selected($j === $jur)>{{ $j }}</option>@endforeach
         </select>
         <select name="mitra" class="sel" onchange="this.form.submit()">
@@ -90,7 +90,7 @@
           @elseif ($tab === 'pembimbing')
             <tr><th class="chk"><input type="checkbox" id="checkAll"></th><th>Nama &amp; NIP</th><th>Email</th><th>No. Tlp</th><th class="aksi">Aksi</th></tr>
           @else
-            <tr><th class="chk"><input type="checkbox" id="checkAll"></th><th>Nama Instansi</th><th>Nama Pembimbing</th><th>Alamat</th><th>No. Tlp</th><th class="aksi">Aksi</th></tr>
+            <tr><th class="chk"><input type="checkbox" id="checkAll"></th><th>Nama Instansi</th><th>Nama Mitra Dudi</th><th>Alamat</th><th>No. Tlp</th><th class="aksi">Aksi</th></tr>
           @endif
         </thead>
         <tbody>
@@ -177,7 +177,7 @@
       <div class="fm-grid">
         <x-field bag="siswa" name="nama" label="Nama Lengkap" :full="true" />
         <x-field bag="siswa" name="nis" label="NIS" />
-        <x-field bag="siswa" name="kelas" label="Kelas &amp; Jurusan" hint="Contoh: XII RPL 1" />
+        <x-field bag="siswa" name="kelas" label="Kelas&Jurusan" hint="Contoh: XII RPL 1" />
         <x-field bag="siswa" name="no_telp" label="No. Telp" :required="false" />
         <x-field bag="siswa" name="email" label="Email" type="email" />
         <div class="fm-field full">
@@ -208,7 +208,7 @@
       <div class="fm-grid">
         <x-field bag="siswa_edit" name="nama" label="Nama Lengkap" :full="true" />
         <x-field bag="siswa_edit" name="nis" label="NIS" />
-        <x-field bag="siswa_edit" name="kelas" label="Kelas &amp; Jurusan" hint="Contoh: XII RPL 1" />
+        <x-field bag="siswa_edit" name="kelas" label="Kelas&Jurusan" hint="Contoh: XII RPL 1" />
         <x-field bag="siswa_edit" name="no_telp" label="No. Telp" :required="false" />
         <x-field bag="siswa_edit" name="email" label="Email" type="email" />
         <div class="fm-field full">
@@ -235,7 +235,7 @@
     <form method="POST" action="{{ route('admin.kelola.guru.store') }}">
       @csrf
       <div class="fm-grid">
-        <x-field bag="guru" name="nama" label="Nama Lengkap" :full="true" />
+        <x-field bag="guru" name="nama" label="Nama Lengkap Pembimbing" :full="true" />
         <x-field bag="guru" name="nip" label="NIP" />
         <x-field bag="guru" name="no_telp" label="No. Telp" :required="false" />
         <x-field bag="guru" name="email" label="Email" type="email" :full="true" />
@@ -261,7 +261,7 @@
       @method('PUT')
       <input type="hidden" name="_id" value="{{ $eGE->any() ? old('_id') : '' }}">
       <div class="fm-grid">
-        <x-field bag="guru_edit" name="nama" label="Nama Lengkap" :full="true" />
+        <x-field bag="guru_edit" name="nama" label="Nama Lengkap Pembimbing" :full="true" />
         <x-field bag="guru_edit" name="nip" label="NIP" />
         <x-field bag="guru_edit" name="no_telp" label="No. Telp" :required="false" />
         <x-field bag="guru_edit" name="email" label="Email" type="email" :full="true" />
@@ -286,7 +286,7 @@
       @csrf
       <div class="fm-grid">
         <x-field bag="mitra" name="nama_instansi" label="Nama Instansi" :full="true" />
-        <x-field bag="mitra" name="nama_pembimbing" label="Nama Pembimbing" />
+        <x-field bag="mitra" name="nama_pembimbing" label="Nama Mitra Dudi" />
         <x-field bag="mitra" name="no_telp" label="No. Telp" :required="false" />
         <div class="fm-field full">
           <label for="mitra-alamat">Alamat <i>*</i></label>
@@ -318,7 +318,7 @@
       <input type="hidden" name="_id" value="{{ $eME->any() ? old('_id') : '' }}">
       <div class="fm-grid">
         <x-field bag="mitra_edit" name="nama_instansi" label="Nama Instansi" :full="true" />
-        <x-field bag="mitra_edit" name="nama_pembimbing" label="Nama Pembimbing" />
+        <x-field bag="mitra_edit" name="nama_pembimbing" label="Nama Mitra Dudi" />
         <x-field bag="mitra_edit" name="no_telp" label="No. Telp" :required="false" />
         <div class="fm-field full">
           <label for="mitra_edit-alamat">Alamat <i>*</i></label>

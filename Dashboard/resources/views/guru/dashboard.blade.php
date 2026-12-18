@@ -107,10 +107,14 @@
 
       <section class="card panel">
         <form method="GET" action="{{ route('guru.dashboard') }}" class="filter-bar">
-          @foreach (request()->except(['mitra', 'status', 'page']) as $k => $v)
+          @foreach (request()->except(['kelas', 'mitra', 'status', 'page']) as $k => $v)
             @if (! is_array($v))<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
           @endforeach
           <span class="filter-label">Filter:</span>
+          <select name="kelas" class="sel" onchange="this.form.submit()">
+            <option value="">Semua Kelas / Jurusan</option>
+            @foreach ($kelasList as $k)<option value="{{ $k }}" @selected($k === $kelas)>{{ $k }}</option>@endforeach
+          </select>
           <select name="mitra" class="sel" onchange="this.form.submit()">
             <option value="">Semua Mitra DUDI</option>
             @foreach ($mitraList as $m)<option value="{{ $m->id }}" @selected((int) $mitraId === $m->id)>{{ $m->nama_instansi }}</option>@endforeach

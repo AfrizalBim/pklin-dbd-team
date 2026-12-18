@@ -37,10 +37,12 @@ class MonitoringController extends Controller
             'mitra'   => 'nullable|integer',
             'status'  => 'nullable|in:hadir,terlambat,izin,belum,alpha',
             'periode' => 'nullable|integer',
+            'kelas'   => 'nullable|string|max:100',
         ]);
 
         $q       = trim($input['q'] ?? '');
         $mitraId = (int) ($input['mitra'] ?? 0);
+        $kelas   = $input['kelas'] ?? '';
         $status  = $input['status'] ?? '';
 
         // Tanggal: default hari ini (WIB), tidak boleh melewati hari ini
@@ -59,7 +61,7 @@ class MonitoringController extends Controller
         $pid = $periodeDipilih?->id;
 
         // Dasar: penempatan aktif milik guru ini pada tanggal tsb, mengikuti filter (kecuali status)
-        $dasar = fn (): Builder => $this->dasar($guru->id, $pid, $tgl, $q, $mitraId);
+        $dasar = fn (): Builder => $this->dasar($guru->id, $pid, $tgl, $q, $mitraId, $kelas);
 
         // Kartu statistik (tidak terpengaruh filter status)
         $stats = [
@@ -91,13 +93,20 @@ class MonitoringController extends Controller
             ->orderBy('nama_instansi')
             ->get(['id', 'nama_instansi']);
 
+        $kelasList = Siswa::whereIn('id', Penempatan::query()
+                ->where('id_guru', $guru->id)
+                ->when($pid, fn ($x) => $x->where('id_periode', $pid))
+                ->select('id_siswa'))
+            ->whereNotNull('kelas')->distinct()->orderBy('kelas')->pluck('kelas');
+
         return view('guru.monitoring', compact(
             'rows', 'stats', 'q', 'tgl', 'hariIni', 'status',
-            'mitraId', 'mitraList', 'periodeList', 'periodeDipilih'
+            'mitraId', 'mitraList', 'periodeList', 'periodeDipilih',
+            'kelas', 'kelasList'
         ));
     }
 
-    private function dasar(int $guruId, ?int $pid, string $tgl, string $q, int $mitraId): Builder
+    private function dasar(int $guruId, ?int $pid, string $tgl, string $q, int $mitraId, string $kelas = ''): Builder
     {
         return Penempatan::query()
             ->where('penempatan.id_guru', $guruId)
@@ -107,6 +116,7 @@ class MonitoringController extends Controller
             ->where('penempatan.tanggal_selesai', '>=', $tgl)
             ->whereHas('siswa')
             ->when($mitraId, fn ($x) => $x->where('penempatan.id_mitra', $mitraId))
+            ->when($kelas !== '', fn ($x) => $x->whereHas('siswa', fn ($y) => $y->where('kelas', $kelas)))
             ->when($q !== '', function ($x) use ($q) {
                 $like = '%' . addcslashes(mb_strtolower($q), '%_\\') . '%';
                 $x->where(fn ($y) => $y

@@ -66,7 +66,7 @@ class PenempatanController extends Controller
                 ->orWhereHas('penempatan', fn ($p) => $aktif($p)->where(fn ($z) => $z
                     ->whereHas('mitra', fn ($m) => $m->where('nama_instansi', 'like', "%$q%"))
                     ->orWhereHas('guru', fn ($g) => $g->where('nama', 'like', "%$q%"))))))
-            ->when($jur, fn ($x) => $x->where(fn ($y) => $y->where('kelas', 'like', "% $jur")->orWhere('kelas', 'like', "% $jur %")))
+            ->when($jur, fn ($x) => $x->where('kelas', $jur))
             ->when($status === 'sudah', fn ($x) => $x->whereHas('penempatan', $aktif))
             ->when($status === 'belum', fn ($x) => $x->whereDoesntHave('penempatan', $aktif))
             ->when($mitraId, fn ($x) => $x->whereHas('penempatan', fn ($y) => $aktif($y)->where('id_mitra', $mitraId)))
@@ -109,9 +109,7 @@ class PenempatanController extends Controller
         $sudah = Siswa::whereHas('penempatan', $aktif)->count();
         $stats = ['total' => $total, 'sudah' => $sudah, 'belum' => $total - $sudah];
 
-        $jurusanList = Siswa::distinct()->pluck('kelas')
-            ->map(fn ($k) => preg_match('/^(?:X|XI|XII)\s+(.+?)(?:\s+\d+)?$/i', trim($k), $m) ? strtoupper($m[1]) : null)
-            ->filter()->unique()->sort()->values();
+        $jurusanList = Siswa::distinct()->orderBy('kelas')->pluck('kelas');
         $mitraList = Mitra::orderBy('nama_instansi')->get(['id', 'nama_instansi']);
         $guruList = Guru::orderBy('nama')->get(['id', 'nama']);
 

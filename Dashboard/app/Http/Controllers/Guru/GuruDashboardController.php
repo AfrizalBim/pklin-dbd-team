@@ -18,11 +18,13 @@ class GuruDashboardController extends Controller
             'per' => 'nullable|in:5,10,25,50',
             'periode' => 'nullable|integer',
             'mitra' => 'nullable|integer',
+            'kelas' => 'nullable|string|max:100',
         ]);
         $q = $input['q'] ?? '';
         $status = $input['status'] ?? '';
         $per = (int) ($input['per'] ?? 10);
         $mitraId = (int) ($input['mitra'] ?? 0);
+        $kelas = $input['kelas'] ?? '';
 
         $guru = Guru::where('id_user', $request->user()->id)->firstOrFail();
         $today = now('Asia/Jakarta')->toDateString();
@@ -60,10 +62,14 @@ class GuruDashboardController extends Controller
         $mitraList = Mitra::whereIn('id', $base()->select('id_mitra'))
             ->orderBy('nama_instansi')
             ->get(['id', 'nama_instansi']);
+        
+        $kelasList = Siswa::whereIn('id', $base()->select('id_siswa'))
+            ->whereNotNull('kelas')->distinct()->orderBy('kelas')->pluck('kelas');
 
         $query = $base()
             ->with(['siswa', 'mitra.aturan', 'presensi' => fn ($x) => $x->whereDate('tanggal', $today)])
             ->when($mitraId, fn ($x) => $x->where('id_mitra', $mitraId))
+            ->when($kelas !== '', fn ($x) => $x->whereHas('siswa', fn ($y) => $y->where('kelas', $kelas)))
             ->when($q, fn ($x) => $x->where(fn ($y) => $y
                 ->whereHas('siswa', fn ($z) => $z->where(fn ($w) => $w
                     ->where('nama', 'like', "%$q%")->orWhere('nis', 'like', "%$q%")->orWhere('kelas', 'like', "%$q%")))
@@ -80,7 +86,8 @@ class GuruDashboardController extends Controller
             ->through(fn ($p) => $this->baris($p, $today));
 
         return view('guru.dashboard', compact(
-            'guru', 'rows', 'q', 'status', 'stats', 'periodeList', 'periodeDipilih', 'mitraList', 'mitraId'
+            'guru', 'rows', 'q', 'status', 'stats', 'periodeList', 'periodeDipilih', 'mitraList', 'mitraId',
+            'kelas', 'kelasList'
         ));
     }
 

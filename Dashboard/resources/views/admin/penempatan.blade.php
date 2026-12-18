@@ -19,28 +19,13 @@
   @if (session('sukses'))<div class="alert-ok" role="status">{{ session('sukses') }}</div>@endif
   @if (session('gagal'))<div class="alert" role="alert">{{ session('gagal') }}</div>@endif
 
-  <div class="pl-stats">
-    <div class="card pl-stat">
-      <div>
-        <span class="mono lbl">TOTAL SISWA PKL</span>
-        <div class="stat-val"><b>{{ $stats['total'] }}</b><span>Siswa</span></div>
-      </div>
-      <span class="stat-ico blue"><x-icon name="users" :size="18" /></span>
-    </div>
-    <div class="card pl-stat">
-      <div>
-        <span class="mono lbl">SUDAH DITEMPATKAN</span>
-        <div class="stat-val"><b class="green">{{ $stats['sudah'] }}</b><span>Siswa Aktif</span></div>
-      </div>
-      <span class="stat-ico green"><x-icon name="check" :size="18" /></span>
-    </div>
-    <div class="card pl-stat">
-      <div>
-        <span class="mono lbl">BELUM DITEMPATKAN</span>
-        <div class="stat-val"><b class="orange">{{ $stats['belum'] }}</b><span>Menunggu Plot</span></div>
-      </div>
-      <span class="stat-ico orange"><x-icon name="clock" :size="18" /></span>
-    </div>
+  <div class="stats stats-3 mon-stats">
+    <div class="card stat"><div class="stat-top"><span class="mono lbl">TOTAL SISWA PKL</span><span class="stat-ico blue"><x-icon name="users" :size="18" /></span></div>
+      <div class="stat-val"><b>{{ $stats['total'] }}</b><span>Siswa</span></div></div>
+    <div class="card stat"><div class="stat-top"><span class="mono lbl">SUDAH DITEMPATKAN</span><span class="stat-ico green"><x-icon name="check-circle" :size="18" /></span></div>
+      <div class="stat-val"><b class="green">{{ $stats['sudah'] }}</b><span>Siswa Aktif</span></div></div>
+    <div class="card stat"><div class="stat-top"><span class="mono lbl">BELUM DITEMPATKAN</span><span class="stat-ico amber"><x-icon name="clock" :size="18" /></span></div>
+      <div class="stat-val"><b class="c-amber">{{ $stats['belum'] }}</b><span>Menunggu Plot</span></div></div>
   </div>
 
   <section class="card panel">
@@ -48,7 +33,7 @@
       @foreach (request()->only(['q', 'periode', 'per']) as $k => $v)<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endforeach
       <span class="filter-label">Filter:</span>
       <select name="jurusan" class="sel" onchange="this.form.submit()">
-        <option value="">Semua Kelas / Jurusan</option>
+        <option value="">Semua Kelas &amp; Jurusan</option>
         @foreach ($jurusanList as $j)<option value="{{ $j }}" @selected($j === $jur)>{{ $j }}</option>@endforeach
       </select>
       <select name="mitra" class="sel" onchange="this.form.submit()">
