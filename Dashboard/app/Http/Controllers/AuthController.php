@@ -18,6 +18,10 @@ class AuthController extends Controller
 
             return redirect()->route('dashboard');
         }
+        
+        return back()
+        ->withErrors(['username' => 'Username atau password salah, atau akun tidak aktif.'])
+        ->onlyInput('username');
     }
     public function logout(Request $request){
         Auth::logout();
