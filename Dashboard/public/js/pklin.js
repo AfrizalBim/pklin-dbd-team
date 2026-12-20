@@ -235,14 +235,14 @@
       var sec = h('section', 'pm-sec');
       sec.appendChild(h('h4', null, 'Rincian Harian'));
       if (!d.harian || !d.harian.length) {
-        sec.appendChild(h('p', 'pm-note', 'Belum ada data presensi pada bulan ini.'));
+        sec.appendChild(h('p', 'pm-note', 'Belum ada hari kerja yang dapat ditampilkan pada bulan ini.'));
       } else {
         var t = h('table', 'rk-detail'), hd = h('tr');
-        ['Tanggal', 'Masuk', 'Pulang', 'Status', 'Radius'].forEach(function (c) { hd.appendChild(h('th', null, c)); });
+        ['Tanggal', 'Masuk', 'Pulang', 'Status', 'Keterangan'].forEach(function (c) { hd.appendChild(h('th', null, c)); });
         t.appendChild(hd);
         d.harian.forEach(function (x) {
           var tr = h('tr');
-          [x.tgl, x.masuk ? x.masuk + ' WIB' : '-', x.pulang ? x.pulang + ' WIB' : '-', x.status, x.jarak != null ? x.jarak + ' m' : '-']
+          [(x.tanggal || x.tgl || '-'), x.masuk ? x.masuk + ' WIB' : '-', x.pulang ? x.pulang + ' WIB' : '-', x.status, x.ket || '-']
             .forEach(function (c) { tr.appendChild(h('td', null, c)); });
           t.appendChild(tr);
         });
